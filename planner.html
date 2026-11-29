@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="planner-plan-watercolor.css?v=20261116-watercolor-v1">
     <link rel="stylesheet" href="planner-calendar-sources.css?v=20261117-v1">
     <link rel="stylesheet" href="planner-mobile.css?v=20261117-mobile-v1">
-    <script type="module" src="planner-inicio.js?v=20261119-acoes"></script>
+    <script type="module" src="planner-inicio.js?v=20261129-calendar-merge"></script>
       <link rel="stylesheet" href="ipcvt-topbar.css?v=20261117-topbar-v2">
     <script defer src="ipcvt-topbar.js?v=20261117-topbar-v2"></script>
 </head>
@@ -438,6 +438,10 @@
         <p class="pm-sources-intro">Adicione Google Agendas públicos, escolha quais serão exibidos e remova fontes opcionais. A agenda principal IPCVT permanece protegida.</p>
         <h3 class="pm-source-heading">Fontes cadastradas</h3>
         <div id="pm-calendar-sources-list" class="pm-sources-list"></div>
+        <label class="pm-source-toggle">
+          <input id="pm-calendar-merge" type="checkbox" checked>
+          <span class="pm-source-name">Unir Datas Repetidas</span>
+        </label>
         <p id="pm-calendar-sources-note" class="pm-sources-note"></p>
         <button id="pm-calendar-primary-edit" type="button" class="button button-small pm-sources-small-action" hidden>Editar fonte principal (admin)</button>
         <hr class="pm-sources-divider">

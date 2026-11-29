@@ -2,6 +2,30 @@
 // A fonte principal continua a mesma; fontes adicionais seguem a Agenda Anual.
 import { publicCalendar, readPublicCalendar, parseCalendarSourceUrl } from './planner-public.js?v=20261116-multi-source-ids-v1';
 import { officialIpbEvents2026 } from './agenda-ipb-2026.js?v=20261116-v1';
+import { calendarEventKey } from './agenda-event-key.js';
+
+export function groupCalendarEvents(events, merge) {
+  if (!merge) return events;
+  const visible = [];
+  const groups = new Map();
+  for (const event of events) {
+    if (event.source !== 'google' || event.status === 'cancelled') {
+      visible.push(event);
+      continue;
+    }
+    const key = calendarEventKey(event);
+    if (groups.has(key)) {
+      const index = groups.get(key);
+      const first = visible[index];
+      if (!first.groupedEventIds) visible[index] = {...first, groupedEventIds:[first.id]};
+      visible[index].groupedEventIds.push(event.id);
+    } else {
+      groups.set(key, visible.length);
+      visible.push(event);
+    }
+  }
+  return visible;
+}
 
 const BRAZIL_ID = 'pt.brazilian#holiday@group.v.calendar.google.com';
 const IPB_ID = 'ipb:official-2026';

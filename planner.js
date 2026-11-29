@@ -32,8 +32,8 @@ import { BOARD_GROUPINGS, groupBoardTasks, moveBoardTask } from './planner-board
 import { GoogleCalendarClient } from './planner-google.js'
 import { setupPlannerWizards } from './planner-form-wizard.js?v=20261116-dates-together-v1'
 import { publicCalendar, hasDirectGoogleAccess, parseCalendarSourceUrl, calendarWebUrl, summarizeCalendarEvents, diffCalendarEvents } from './planner-public.js?v=20261116-multi-source-ids-v1'
-import { plannerPublicSources, readPlannerPublicSources } from './planner-multi-public.js?v=20261117-v3'
-import { setupPlannerCalendarSources } from './planner-calendar-sources-ui.js?v=20261117-v2'
+import { plannerPublicSources, readPlannerPublicSources, groupCalendarEvents } from './planner-multi-public.js?v=20261129-calendar-merge'
+import { setupPlannerCalendarSources, mergeCalendarEventsEnabled } from './planner-calendar-sources-ui.js?v=20261129-calendar-merge'
 import { selectedHomeImageMonth, setupHomeImageSettings } from './planner-home-image-settings.js?v=20261117-12meses-hd-v4'
 
 const $ = id => document.getElementById(id)
@@ -203,6 +203,9 @@ function liveEvents() {
     }
   }
   return [...mapped.values()]
+}
+function displayCalendarEvents(events) {
+  return groupCalendarEvents(events, mergeCalendarEventsEnabled())
 }
 const byId = (kind, id) => state[kind].find(item => item.id === id)
 const newId = () => crypto.randomUUID()
@@ -575,7 +578,7 @@ function renderCalendar(content, tasks) {
     datedTasks.get(date).push(task)
   }
   const datedEvents = new Map()
-  if (globalCalendar && calendarShowEvents) for (const event of liveEvents().filter(item => item.startDate && item.status !== 'cancelled')) {
+  if (globalCalendar && calendarShowEvents) for (const event of displayCalendarEvents(liveEvents().filter(item => item.startDate && item.status !== 'cancelled'))) {
     if (!datedEvents.has(event.startDate)) datedEvents.set(event.startDate, [])
     datedEvents.get(event.startDate).push(event)
   }
@@ -930,7 +933,7 @@ function renderEvents(content) {
     .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.title.localeCompare(b.title, 'pt-BR'))
   if (!relevant.length) return content.append(empty('Nenhum evento encontrado neste ano em ' + officialCalendarName() + '.'))
   const months = new Map()
-  for (const event of relevant) {
+  for (const event of displayCalendarEvents(relevant)) {
     const key = event.startDate.slice(0, 7)
     if (!months.has(key)) months.set(key, [])
     months.get(key).push(event)
@@ -1078,6 +1081,8 @@ document.addEventListener('visibilitychange', () => {
 // sem adicionar controles ou alterar sua apresentação.
 window.addEventListener('storage', event => {
   if (event.key !== 'ipcvt:agenda:fontes:preferencias:v2') return
+  render()
+  if ($('pm-calendar-sources-dialog')?.open) plannerSourcePopup?.render()
   calendarConfigRevision++
   if (session.status === 'authorized') void refreshPublicCalendar()
 })
@@ -1261,7 +1266,19 @@ function pmWeekStart(date) {
   return addDays(date, -((new Date(date+'T12:00:00Z').getUTCDay()+6)%7))
 }
 function pmSunday(date) { return addDays(pmWeekStart(date),6) }
-function pmEvents(date) { return liveEvents().filter(event=>event.startDate===date && event.status!=='cancelled') }
+// Rebuild on each render so counts and day details use the same visible events.
+let calendarEventsByDate = null
+function pmEvents(date) {
+  if (!calendarEventsByDate) {
+    calendarEventsByDate = new Map()
+    const events = liveEvents().filter(event => event.startDate && event.status !== 'cancelled')
+    for (const event of displayCalendarEvents(events)) {
+      if (!calendarEventsByDate.has(event.startDate)) calendarEventsByDate.set(event.startDate, [])
+      calendarEventsByDate.get(event.startDate).push(event)
+    }
+  }
+  return calendarEventsByDate.get(date) || []
+}
 function pmTasks(date,tasks) { return tasks.filter(task=>(task.dueDate || task.startDate)===date) }
 function pmNewTask(date='', defaults={}) {
   if (!requirePlan()) return
@@ -1698,7 +1715,7 @@ function pmDayDetails(date,tasks) {
   const body=pmGroup('div','dialog-body')
   const events=pmEvents(date),dayTasks=pmTasks(date,tasks)
   if(new Date(date+'T12:00:00Z').getUTCDay()===0){
-    const ids=new Set(events.map(event=>event.id)),start=pmWeekStart(date)
+    const ids=new Set(events.flatMap(event=>event.groupedEventIds || [event.id])),start=pmWeekStart(date)
     const related=tasks.filter(task=>ids.has(task.eventId)&&task.dueDate>=start&&task.dueDate<=date)
     const todayIds=new Set(dayTasks.map(task=>task.id))
     const work=[...dayTasks,...related.filter(task=>!todayIds.has(task.id))]
@@ -2532,7 +2549,7 @@ function pmSundayView(content,tasks){
   const day=pmSunday(pmSundayCursor),dates=Array.from({length:7},(_,i)=>addDays(day,-6+i))
   const events=pmEvents(day)
   const event=events.find(e=>/culto|domingo|celebra/i.test(e.title))||events[0]
-  const eventIds=new Set(events.map(e=>e.id))
+  const eventIds=new Set(events.flatMap(event=>event.groupedEventIds || [event.id]))
   const work=tasks.filter(task=>dates.includes(task.dueDate||task.startDate)||eventIds.has(task.eventId))
   const pending=work.filter(task=>task.status!=='done')
   const done=work.filter(task=>task.status==='done').length
@@ -2712,7 +2729,7 @@ function pmTodayView(content) {
   const done=mine.filter(t=>t.status==='done'&&t.dueDate===today)
   const upcoming=mine.filter(t=>t.status!=='done'&&t.dueDate>today&&t.dueDate<=addDays(today,7))
     .sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,4)
-  const events=liveEvents().filter(event=>event.status!=='cancelled'&&event.startDate&&event.endDate)
+  const events=displayCalendarEvents(liveEvents().filter(event=>event.status!=='cancelled'&&event.startDate&&event.endDate))
   const dayEvents=events.filter(event=>event.startDate<=today&&event.endDate>=today)
   const weekStart=pmWeekStart(today),weekEnd=addDays(weekStart,6)
   const weekEvents=events.filter(event=>event.startDate<=weekEnd&&event.endDate>=weekStart)
@@ -2963,6 +2980,7 @@ $('pm-logout').addEventListener('click',()=>$('logout-button').click())
 
 function render() {
   if (session.status !== 'authorized') return
+  calendarEventsByDate = null
   document.querySelectorAll('[data-calendar-source-name]').forEach(label => { label.textContent = officialCalendarName() })
   document.body.classList.toggle('pm-gantt-active',currentView==='gantt')
   refreshFilters()
@@ -3908,5 +3926,6 @@ plannerSourcePopup = setupPlannerCalendarSources({
     calendarConfigRevision++
     if(session.status==='authorized')void refreshPublicCalendar()
   },
+  onDisplayChange:render,
   onEditPrimary:openCalendarSettings
 })

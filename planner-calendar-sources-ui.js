@@ -26,6 +26,7 @@ function preferences(){
     };
   }catch{return {enabled:{},colors:{},extras:[],removedLocalIds:[],merge:true};}
 }
+export function mergeCalendarEventsEnabled(){ return preferences().merge; }
 function storePreferences(prefs){
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(prefs));}
   catch{throw new Error('Não foi possível salvar as preferências neste navegador.');}
@@ -41,7 +42,7 @@ function cleanSource(item){
       color:validColor(item.color),fixed:false};
   }catch{return null;}
 }
-export function setupPlannerCalendarSources({getConfig,getSession,saveShared,onLocalChange,onEditPrimary}){
+export function setupPlannerCalendarSources({getConfig,getSession,saveShared,onLocalChange,onDisplayChange,onEditPrimary}){
   const dialog=$('pm-calendar-sources-dialog');
   const list=$('pm-calendar-sources-list');
   const feedback=$('pm-calendar-sources-feedback');
@@ -77,6 +78,7 @@ export function setupPlannerCalendarSources({getConfig,getSession,saveShared,onL
   function render(){
     if(!dialog)return;
     const {sources,prefs,config,removed,admin}=entries();
+    $('pm-calendar-merge').checked=prefs.merge;
     list.replaceChildren();
     for(const source of sources){
       const row=make('div','pm-source-row'+(!source.enabled?' pm-source-muted':''));
@@ -198,6 +200,14 @@ export function setupPlannerCalendarSources({getConfig,getSession,saveShared,onL
     $('pm-calendar-primary-edit').hidden=!admin;
     $('pm-calendar-source-submit').disabled=busy;
   }
+  $('pm-calendar-merge')?.addEventListener('change',event=>{
+    const prefs=preferences();
+    prefs.merge=event.target.checked;
+    try{storePreferences(prefs);}
+    catch(error){notify(error.message,true);render();return;}
+    notify('Preferência de exibição salva.');
+    onDisplayChange();
+  });
   $('pm-calendars').addEventListener('click',()=>{
     if(getSession()?.status!=='authorized')return;
     $('pm-more').open=false;

@@ -1,6 +1,7 @@
 // Fontes adicionais da Agenda Anual. Mantém a agenda principal compartilhada com o Planner.
 import { publicCalendar, readPublicCalendar, parseCalendarSourceUrl, calendarWebUrl } from './planner-public.js?v=20261116-multi-source-ids-v1';
 import { officialIpbEvents2026 } from './agenda-ipb-2026.js?v=20261116-v1';
+import { calendarEventKey } from './agenda-event-key.js';
 
 const BRAZIL_ID = 'pt.brazilian#holiday@group.v.calendar.google.com';
 const IPB_URL = 'https://www.ipb.org.br/content/Downloads/Calendario_2026.pdf';
@@ -12,8 +13,6 @@ const IPB = { id:'ipb', kind:'ipb', name:'Datas comemorativas presbiterianas · 
   sourceUrl:IPB_URL, fixed:true };
 const clone = value => JSON.parse(JSON.stringify(value));
 const validColor = value => /^#[0-9a-fA-F]{6}$/.test(value || '') ? value : '#78977a';
-const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .replace(/[^a-zA-Z0-9]+/g,' ').trim().toLowerCase();
 
 function getSaved() {
   try {
@@ -67,6 +66,12 @@ export function createAgendaSources({getPrimary,onChange}) {
   function saveLocal(){
     try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(state));}catch(e){console.warn('Preferências não salvas neste navegador.',e);}
   }
+  window.addEventListener('storage',event=>{
+    if(event.key!==SETTINGS_KEY)return;
+    Object.assign(state,getSaved());
+    render();
+    onChange();
+  });
   function all(){
     const primary=getPrimary()||{};
     const primarySource={...MAIN,calendarId:primary.calendarId||publicCalendar.id,
@@ -238,7 +243,7 @@ export function createAgendaSources({getPrimary,onChange}) {
     const merged=[];
     const keys=new Map();
     for(const event of events) {
-      const key=norm(event.title)+'|'+event.startDate+'|'+event.endDate+'|'+(event.startAt||'')+'|'+(event.endAt||'');
+      const key=calendarEventKey(event);
       if(!state.merge || !keys.has(key)) {
         keys.set(key,merged.length);
         merged.push(event);

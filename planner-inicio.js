@@ -64,7 +64,7 @@ if (claudePending && window.top === window.self && !location.hash.startsWith('#i
   await authorizeClaude(claudePending)
 } else if (/^#ipcvt-ia(?:$|[-=])/.test(location.hash) || pending) {
   const { startPilot } = await import('./planner-piloto-ia.js?v=20261119-acoes')
-  await startPilot(() => import('./planner.js?v=20261117-mobile-v6'))
+  await startPilot(() => import('./planner.js?v=20261129-calendar-merge'))
 } else {
-  await import('./planner.js?v=20261117-mobile-v6')
+  await import('./planner.js?v=20261129-calendar-merge')
 }
