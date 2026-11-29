@@ -109,22 +109,9 @@ body.campaign-page {
 .campaign-page #detail-tags { gap: 7px; margin-bottom: 20px; font-size: 10px; color: var(--muted); }
 .campaign-page #detail-tags > span { padding: 5px 8px; min-height: 25px; border: 1px solid #c3b994; background: transparent; color: #5c634c; font-size: 9px; font-weight: 500; letter-spacing: .035em; box-shadow: none; }
 .campaign-page #detail-tags svg { width: 12px; height: 12px; }
-.campaign-page #detail-finance-progress > div { border: 0; border-top: 1px solid var(--line); padding: 24px 0 0; margin-bottom: 0; background: transparent; }
-.campaign-page #detail-finance-progress .text-4xl { font: 600 34px/1.2 Inter, Arial, sans-serif; letter-spacing: -.04em; }
-.campaign-page #detail-finance-progress .bg-white { background: transparent; border: 0; border-left: 1px solid var(--line); padding: 0 0 0 20px; }
-.campaign-page #detail-finance-progress [class*=tracking-] { letter-spacing: .025em; text-transform: none; font-weight: 400; font-size: 11px; }
-.campaign-page #detail-finance-progress .h-4 { height: 5px; }
-.campaign-page #detail-finance-progress .bg-presb-gold { background: #8c773d; }
-.campaign-page #detail-items-needed > div { background: transparent; border: 0; border-top: 1px solid var(--line); padding: 24px 0 0; margin-bottom: 0; }
-.campaign-page #detail-items-needed .p-5 { padding: 13px; border-width: 1px; }
 .campaign-page #detail-pix-block > div { margin-bottom: 0; padding: 25px; gap: 18px; }
 .campaign-page #detail-pix-block .font-mono { color: var(--ink); font-size: 12px; white-space: normal; overflow-wrap: anywhere; padding: 12px; }
 .campaign-page #btn-copy-pix { background: #264c39; color: #fff4d9; border: 0; }
-.campaign-page #detail-contributors-list li { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 15px 0; background: transparent; }
-.campaign-page #detail-contributors-list .w-12 { width: 32px; height: 32px; font-size: 13px; border-width: 1px; background: #e5ddc3; border-radius: 50%; }
-.campaign-page #detail-contributors-list .text-base { font-size: 13px; font-weight: 500; }
-.campaign-page #detail-contributors-list .text-sm { font-size: 12px; font-weight: 500; }
-.campaign-page #detail-contributors-list .space-y-4 > * + * { margin-top: 0; }
 .campaign-page .contribution-panel { padding: 26px; border-top: 2px solid #b29c62; top: 90px; }
 .campaign-page .contribution-panel h3 { font-size: 19px; font-weight: 600; color: var(--ink); }
 .campaign-page #contrib-subtitle { color: var(--muted); font-size: 12px; line-height: 1.85; margin-bottom: 22px; }
@@ -291,7 +278,6 @@ body.campaign-page {
  .campaign-page #view-form { padding: 23px; }
  .campaign-page #view-detail .detail-information > .bg-white, .campaign-page .contribution-panel { padding: 23px; }
  .campaign-page #detail-title { font-size: 32px; }
- .campaign-page #detail-finance-progress .bg-white { padding-left: 0; border-left: 0; }
  .campaign-page #detail-pix-block > div { padding: 22px; }
  .campaign-page #ledger-dialog { padding: 20px 16px; }
  #ledger-dialog header { flex-wrap: wrap; gap: 12px; }

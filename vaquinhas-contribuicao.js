@@ -24,6 +24,7 @@ const unitCents = camp => Math.round(Number(camp.quotaValue) * 100);
 export function initContributionFlow({getCampaign, formatCurrency, save}) {
     const el = id => document.getElementById(id);
     const dialog = el('contribution-dialog');
+    const identity = el('contrib-identity');
     const entry = el('contrib-entry');
     const review = el('contrib-review');
     const name = el('contrib-name');
@@ -34,11 +35,28 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
     const back = el('contrib-back');
     const error = el('contrib-error');
     let displayedUnitCents = 0;
-    let draft = null;
+    let step = 0;
+    const receipts = new Map();
+
+    // Se a pessoa voltar do banco ou recarregar a aba, retoma o Pix já registrado.
+    function savedSummary(id) {
+        try { return sessionStorage.getItem('ipcvt-vaquinha-etapa3-' + id) || receipts.get(id); }
+        catch { return receipts.get(id); }
+    }
+
+    function rememberSummary(id, summary) {
+        const key = 'ipcvt-vaquinha-etapa3-' + id;
+        if (summary) receipts.set(id, summary);
+        else receipts.delete(id);
+        try {
+            if (summary) sessionStorage.setItem(key, summary);
+            else sessionStorage.removeItem(key);
+        } catch { /* A retomada continua disponível em memória. */ }
+    }
     let saving = false;
 
     function reset() {
-        draft = null;
+        step = 0;
         if (dialog.open) dialog.close();
         el('contrib-status').textContent = '';
     }
@@ -46,14 +64,17 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
     function refresh() {
         const camp = getCampaign();
         if (!camp) return reset();
+        const saved = savedSummary(String(camp.id));
+        el('contrib-open-label').textContent = saved
+            ? (camp.type === 'finance' ? 'Ver dados do Pix' : 'Ver minha doação') : 'Contribuir';
         let message = '';
         if (camp.type === 'item' && camp.mode === 'fixed' && !(camp.itemsNeeded || []).some(item => remaining(item) > 0)) {
             message = 'Todos os itens desta lista já foram atendidos.';
         } else if (camp.type === 'finance' && ['fixed', 'person'].includes(camp.mode) && !(unitCents(camp) > 0)) {
             message = 'Consulte a pessoa responsável para saber o valor desta vaquinha.';
         }
-        el('contrib-open').disabled = saving || Boolean(message);
-        el('contrib-availability').textContent = message;
+        el('contrib-open').disabled = saving || (!saved && Boolean(message));
+        el('contrib-availability').textContent = saved ? '' : message;
     }
 
     function setItemLimit(camp) {
@@ -74,6 +95,7 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
 
     function updateQuotaTotal() {
         const count = quotaQty.valueAsNumber;
+        el('c-quota-minus').disabled = !(count > 1);
         el('c-quota-total').textContent = Number.isInteger(count) && count > 0
             ? 'Total de ' + formatCurrency(count * displayedUnitCents / 100) : '';
     }
@@ -86,26 +108,49 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
         updateQuotaTotal();
     }
 
-    function showEntry() {
-        draft = null;
-        entry.hidden = false;
-        review.hidden = true;
+    function showStep(number, title) {
+        step = number;
+        identity.hidden = number !== 1;
+        entry.hidden = number !== 2;
+        review.hidden = number !== 3;
         error.textContent = '';
-        el('contrib-step').textContent = 'Etapa 1 de 2';
-        el('contrib-heading').textContent = 'Sua contribuição';
+        el('contrib-step').textContent = 'Etapa ' + number + ' de 3';
+        const heading = el('contrib-heading');
+        heading.textContent = title;
         dialog.scrollTop = 0;
-        if (dialog.open) name.focus();
+        if (dialog.open) (number === 1 ? name : heading).focus();
     }
 
     el('contrib-open').addEventListener('click', () => {
         const camp = getCampaign();
         if (!camp || saving || dialog.open) return;
-        const mode = camp.type + '-' + (['fixed', 'person'].includes(camp.mode) ? camp.mode : 'open');
-        entry.reset();
         el('contrib-status').textContent = '';
         el('contrib-campaign').textContent = camp.title;
+        const summary = savedSummary(String(camp.id));
+        if (summary) {
+            showReceipt(camp, summary);
+        } else {
+            identity.reset();
+            entry.reset();
+            showStep(1, 'Quem vai contribuir?');
+        }
+        dialog.showModal();
+        (summary ? el('contrib-heading') : name).focus();
+    });
+
+    identity.addEventListener('submit', event => {
+        event.preventDefault();
+        const camp = getCampaign();
+        if (!camp || step !== 1 || saving || !dialog.open) return;
+        name.value = name.value.trim();
+        if (!name.value || name.value.length > 120) {
+            error.textContent = 'Informe seu nome com até 120 caracteres.';
+            name.focus();
+            return;
+        }
+        const mode = camp.type + '-' + (['fixed', 'person'].includes(camp.mode) ? camp.mode : 'open');
         el('contrib-next').disabled = false;
-        el('contrib-next').textContent = camp.type === 'finance' ? 'Ver dados do Pix' : 'Revisar doação';
+        el('contrib-next').textContent = camp.type === 'finance' ? 'Confirmar valor' : 'Confirmar item';
         entry.querySelectorAll('fieldset').forEach(group => {
             const active = group.dataset.modes.split(' ').includes(mode);
             group.disabled = !active;
@@ -114,14 +159,18 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
         if (mode === 'item-fixed') loadItems(camp);
         else itemQty.max = String(maxItems);
         if (mode === 'finance-fixed' || mode === 'finance-person') showUnitPrice(camp);
-        showEntry();
-        dialog.showModal();
+        showStep(2, camp.type === 'finance' ? 'Valor da contribuição' : 'Sua doação');
     });
 
     quotaQty.addEventListener('input', updateQuotaTotal);
+    el('c-quota-minus').addEventListener('click', () => { quotaQty.stepDown(); updateQuotaTotal(); });
+    el('c-quota-plus').addEventListener('click', () => { quotaQty.stepUp(); updateQuotaTotal(); });
     itemSelect.addEventListener('change', () => setItemLimit(getCampaign()));
     el('contrib-cancel').addEventListener('click', () => dialog.close());
-    back.addEventListener('click', () => { if (saving) dialog.close(); else showEntry(); });
+    back.addEventListener('click', () => {
+        if (saving) dialog.close();
+        else showStep(1, 'Quem vai contribuir?');
+    });
 
     function reviewPayment(camp) {
         const key = String(camp.pixKey || '').trim();
@@ -137,29 +186,22 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
         el('contrib-contact-phone').textContent = formatPhone(camp.receiptPhone);
     }
 
-    function checkItem(camp, id, quantity) {
-        const item = findItem(camp, id);
-        if (item && quantity <= remaining(item)) return item;
-        showEntry();
-        loadItems(camp);
-        error.textContent = itemSelect.options.length
-            ? 'A lista foi atualizada. Confira o item e a quantidade disponível.'
-            : 'Todos os itens desta lista já foram atendidos.';
-        return null;
+    function showReceipt(camp, summary) {
+        const finance = camp.type === 'finance';
+        el('contrib-review-total').textContent = summary;
+        el('contrib-payment').hidden = !finance;
+        el('contrib-item-instruction').hidden = finance;
+        if (finance) reviewPayment(camp);
+        showStep(3, finance ? 'Faça o Pix' : 'Sua entrega');
+        review.querySelector('.contrib-review-body').scrollTop = 0;
     }
 
-    entry.addEventListener('submit', event => {
+    entry.addEventListener('submit', async event => {
         event.preventDefault();
         const camp = getCampaign();
-        if (!camp || saving) return;
+        if (!camp || saving || step !== 2 || !dialog.open) return;
         error.textContent = '';
         const data = {campaignId: String(camp.id), name: name.value.trim(), type: camp.type};
-        if (!data.name) {
-            error.textContent = 'Informe seu nome para continuar.';
-            name.focus();
-            return;
-        }
-
         const finance = camp.type === 'finance';
         let summary;
         if (finance) {
@@ -178,7 +220,6 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
             summary = camp.mode === 'fixed'
                 ? count + (count === 1 ? ' cota de ' : ' cotas de ') + formatCurrency(unitCents(camp) / 100) + ' · ' : '';
             summary += 'Total de ' + formatCurrency(data.amount);
-            reviewPayment(camp);
         } else {
             data.quantity = itemQty.valueAsNumber;
             if (!Number.isInteger(data.quantity) || data.quantity < 1 || data.quantity > maxItems) {
@@ -186,8 +227,14 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
                 return;
             }
             if (camp.mode === 'fixed') {
-                const item = checkItem(camp, itemSelect.value, data.quantity);
-                if (!item) return;
+                const item = findItem(camp, itemSelect.value);
+                if (!item || data.quantity > remaining(item)) {
+                    loadItems(camp);
+                    error.textContent = itemSelect.options.length
+                        ? 'A lista foi atualizada. Confira o item e a quantidade disponível.'
+                        : 'Todos os itens desta lista já foram atendidos.';
+                    return;
+                }
                 data.itemId = String(item.id);
                 data.itemName = item.name;
             } else {
@@ -201,17 +248,39 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
             summary = data.quantity + ' × ' + data.itemName;
         }
 
-        draft = data;
-        el('contrib-review-name').textContent = data.name;
-        el('contrib-review-total').textContent = summary;
-        el('contrib-step').textContent = 'Etapa 2 de 2';
-        el('contrib-heading').textContent = finance ? 'Faça o Pix' : 'Confira sua doação';
-        el('contrib-payment').hidden = !finance;
-        el('contrib-item-instruction').hidden = finance;
-        entry.hidden = true;
-        review.hidden = false;
-        el('contrib-heading').focus();
-        dialog.scrollTop = 0;
+        if (navigator.onLine === false) {
+            error.textContent = 'Você está sem conexão. Quando a internet voltar, confirme novamente.';
+            return;
+        }
+
+        const next = el('contrib-next');
+        const label = next.textContent;
+        saving = true;
+        next.disabled = true;
+        next.textContent = 'Confirmando…';
+        back.textContent = 'Fechar';
+        entry.setAttribute('aria-busy', 'true');
+        entry.querySelectorAll('fieldset').forEach(group => { group.disabled = true; });
+        refresh();
+        try {
+            await save(data);
+            rememberSummary(data.campaignId, summary);
+            if (dialog.open && String(getCampaign()?.id) === data.campaignId) showReceipt(camp, summary);
+        } catch (cause) {
+            console.error('Falha ao registrar contribuição:', cause);
+            if (String(getCampaign()?.id) === data.campaignId) {
+                const feedback = dialog.open ? error : el('contrib-status');
+                feedback.textContent = 'Não foi possível confirmar sua contribuição. Confira a conexão e tente novamente.';
+            }
+        } finally {
+            saving = false;
+            next.disabled = false;
+            next.textContent = label;
+            back.textContent = 'Voltar';
+            entry.removeAttribute('aria-busy');
+            entry.querySelectorAll('fieldset').forEach(group => { group.disabled = group.hidden; });
+            refresh();
+        }
     });
 
     el('contrib-copy').addEventListener('click', async () => {
@@ -233,43 +302,16 @@ export function initContributionFlow({getCampaign, formatCurrency, save}) {
         feedback.textContent = copied ? '' : 'A chave está selecionada. Use a opção Copiar do seu aparelho.';
     });
 
-    finish.addEventListener('click', async () => {
+    finish.addEventListener('click', () => {
         const camp = getCampaign();
-        if (saving || !draft || !camp || draft.campaignId !== String(camp.id)) return;
-        if (draft.itemId && !checkItem(camp, draft.itemId, draft.quantity)) return;
-        if (navigator.onLine === false) {
-            error.textContent = 'Você está sem conexão. Quando a internet voltar, toque em Concluir.';
-            return;
-        }
-        const submitted = draft;
-        saving = true;
+        if (!camp || step !== 3 || !dialog.open) return;
+        rememberSummary(String(camp.id), '');
+        step = 0;
+        dialog.close();
         refresh();
-        finish.disabled = true;
-        back.textContent = 'Fechar';
-        finish.textContent = 'Registrando…';
-        el('contrib-status').textContent = 'Registrando sua contribuição…';
-        error.textContent = '';
-        try {
-            await save(submitted);
-            if (draft !== submitted) return;
-            draft = null;
-            const wasOpen = dialog.open;
-            if (wasOpen) dialog.close();
-            el('contrib-status').textContent = 'Contribuição registrada! Aguardando confirmação da pessoa responsável.';
-            if (wasOpen) el('contrib-status').focus();
-        } catch (cause) {
-            console.error('Falha ao registrar contribuição:', cause);
-            if (draft === submitted) {
-                el('contrib-status').textContent = dialog.open ? '' : 'Não foi possível registrar. Confira a conexão e toque em Contribuir para tentar novamente.';
-                error.textContent = 'Não foi possível registrar. Verifique a conexão e toque em Concluir para tentar novamente.';
-            }
-        } finally {
-            saving = false;
-            finish.disabled = false;
-            back.textContent = 'Voltar';
-            finish.textContent = 'Concluir';
-            refresh();
-        }
+        const status = el('contrib-status');
+        status.textContent = 'Obrigado por contribuir!';
+        status.focus();
     });
 
     return {refresh, reset};

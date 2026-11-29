@@ -20,12 +20,13 @@ antes de substituí-lo.
    A Escala Geral já consulta essa lista para liberar o modo administrador.
    O Planejamento Estratégico usa essa lista para liberar o painel de equipes.
 
-Ao tocar em **Contribuir**, o visitante informa seu nome e os dados da doação.
-Nas campanhas financeiras, a etapa seguinte mostra o valor, a chave Pix, o titular
-e as orientações para enviar o comprovante diretamente ao responsável. A gestão
-pode cadastrar o nome e o telefone desse contato. Nas campanhas de itens, o
-visitante confere o item e a quantidade. **Concluir** cria o registro pendente
-para a gestão aprovar.
+Na primeira etapa, o visitante informa o nome. Na segunda, **Confirmar valor**
+ou **Confirmar item** grava a contribuição como pendente para a gestão.
+Só a aprovação do gestor atualiza os totais públicos ou a quantidade de itens.
+Na terceira etapa, a vaquinha financeira mostra o total, o titular, a chave Pix
+e o contato para o comprovante. Nas vaquinhas de itens, o visitante vê o resumo
+da entrega. **Concluir** encerra a tela. Até lá, o visitante pode reabrir os dados
+na mesma aba sem fazer outra inscrição.
 
 ## Regras completas
 
