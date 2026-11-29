@@ -64,7 +64,7 @@ if (claudePending && window.top === window.self && !location.hash.startsWith('#i
   await authorizeClaude(claudePending)
 } else if (/^#ipcvt-ia(?:$|[-=])/.test(location.hash) || pending) {
   const { startPilot } = await import('./planner-piloto-ia.js?v=20261119-acoes')
-  await startPilot(() => import('./planner.js?v=20261129-deps-icons-v1'))
+  await startPilot(() => import('./planner.js?v=20261129-task-details-v1'))
 } else {
-  await import('./planner.js?v=20261129-deps-icons-v1')
+  await import('./planner.js?v=20261129-task-details-v1')
 }

@@ -180,3 +180,62 @@
   :root body[data-planner-design] #planner-app *, :root body[data-planner-design] dialog * {animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }
 }
+
+/* Consulta de demanda e edição no mesmo popup, sem substituir o assistente. */
+@media screen {
+:root body[data-planner-design] #task-dialog.pm-wizard-dialog.pm-task-existing-popup {
+  inset:0;margin:auto;width:min(720px,calc(100vw - 28px));max-width:720px;
+  height:auto;max-height:min(90dvh,880px);border:1px solid var(--ds-line);border-radius:6px;
+  background:var(--ds-surface);color:var(--ds-ink);overflow:hidden;
+  box-shadow:0 16px 48px #0003;
+}
+:root body[data-planner-design] #task-dialog.pm-task-existing-popup::backdrop {background:#0005;backdrop-filter:none;}
+:root body[data-planner-design] #task-dialog.pm-task-existing-popup form {height:auto;max-height:min(90dvh,880px);}
+#task-dialog .pm-task-read-panel[hidden],#task-dialog #task-form[hidden] {display:none!important;}
+#task-dialog .pm-task-read-panel {display:flex;flex-direction:column;max-height:min(89dvh,879px);min-height:0;font:13px/1.5 Inter,Arial,sans-serif;}
+#task-dialog .pm-task-read-header {display:flex;align-items:flex-start;gap:12px;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--ds-line);background:var(--ds-surface);flex-shrink:0;}
+#task-dialog .pm-task-read-heading {min-width:0;flex:1;}
+#task-dialog .pm-task-read-kicker {font-size:10px;font-weight:600;letter-spacing:.07em;color:var(--ds-muted);margin:0 0 6px;overflow-wrap:anywhere;}
+#task-dialog #pm-task-read-title {font-size:23px;font-weight:650;line-height:1.25;letter-spacing:-.035em;margin:0;color:var(--ds-ink);overflow-wrap:anywhere;}
+#task-dialog .pm-task-read-actions {display:flex;align-items:center;gap:6px;flex-shrink:0;}
+#task-dialog .pm-task-read-actions .icon-button {display:grid;place-items:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid var(--ds-line);background:var(--ds-surface);color:var(--ds-ink);border-radius:4px;box-shadow:none;font-size:21px;line-height:1;}
+#task-dialog .pm-task-read-actions .icon-button:hover {background:var(--ds-active);color:var(--ds-accent);}
+#task-dialog .pm-task-read-edit svg {width:17px;height:17px;}
+#task-dialog .pm-task-read-body {overflow:auto;overscroll-behavior:contain;min-height:0;padding:20px 24px 24px;}
+#task-dialog .pm-task-read-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 24px;margin:0 0 20px;}
+#task-dialog .pm-task-read-field {min-width:0;}
+#task-dialog .pm-task-read-field dt {font-size:11px;color:var(--ds-muted);margin:0 0 4px;font-weight:500;}
+#task-dialog .pm-task-read-field dd {font-size:13px;margin:0;color:var(--ds-ink);font-weight:550;overflow-wrap:anywhere;}
+#task-dialog .pm-task-read-status,#task-dialog .pm-task-read-priority {display:inline-block;font-size:12px;padding:2px 7px;border-radius:3px;background:var(--ds-soft);color:var(--ds-muted);}
+#task-dialog .pm-task-read-status.is-doing {background:var(--ds-blue-bg);color:var(--ds-blue);}
+#task-dialog .pm-task-read-status.is-done {background:var(--ds-active);color:var(--ds-accent);}
+#task-dialog .pm-task-read-status.is-review,#task-dialog .pm-task-read-priority.is-normal {background:var(--ds-amber-bg);color:var(--ds-amber);}
+#task-dialog .pm-task-read-priority:is(.is-high,.is-urgent) {background:var(--ds-red-bg);color:var(--ds-red);}
+#task-dialog .pm-task-read-overdue {color:var(--ds-red);}
+#task-dialog .pm-task-read-section,#task-dialog .pm-task-read-history {border-top:1px solid var(--ds-line);padding:14px 0;}
+#task-dialog .pm-task-read-section h3 {margin:0 0 9px;font-size:13px;letter-spacing:0;font-weight:650;color:var(--ds-ink);}
+#task-dialog .pm-task-read-section p {margin:0;}
+#task-dialog .pm-task-read-description {white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ds-ink);}
+#task-dialog .pm-task-read-progress {display:flex;align-items:center;gap:10px;color:var(--ds-muted);margin:0 0 10px;}
+#task-dialog .pm-task-read-progress progress {flex:1;min-width:0;height:6px;accent-color:var(--ds-accent);}
+#task-dialog .pm-task-read-checklist {list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+#task-dialog .pm-task-read-checklist li {display:flex;align-items:flex-start;gap:8px;min-width:0;}
+#task-dialog .pm-task-read-check-icon {display:grid;place-items:center;flex:0 0 14px;height:14px;border:1px solid var(--ds-muted);border-radius:3px;font-size:11px;line-height:1;margin-top:3px;}
+#task-dialog .pm-task-read-checklist li.is-done .pm-task-read-check-icon {background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-on-accent);}
+#task-dialog .pm-task-read-checklist li.is-done .pm-task-read-check-text {text-decoration:line-through;color:var(--ds-muted);}
+#task-dialog .pm-task-read-check-text {min-width:0;overflow-wrap:anywhere;}
+#task-dialog .pm-task-read-section .pm-task-dependency-list {max-width:none!important;}
+#task-dialog .pm-task-read-section .pm-table-task {background:none;border:0;padding:0;color:var(--ds-ink);font:inherit;cursor:pointer;}
+#task-dialog .pm-task-read-section .pm-table-task:hover {text-decoration:underline;}
+#task-dialog .pm-task-read-history summary {cursor:pointer;color:var(--ds-muted);font-weight:600;font-size:12px;}
+#task-dialog .pm-task-read-feedback {color:var(--ds-red);}
+@media(max-width:760px) {
+  :root body[data-planner-design] #task-dialog.pm-wizard-dialog.pm-task-existing-popup {width:calc(100vw - 20px);max-height:92dvh;}
+  :root body[data-planner-design] #task-dialog.pm-task-existing-popup form,#task-dialog .pm-task-read-panel {max-height:91dvh;}
+  #task-dialog .pm-task-read-header {padding:15px 16px 13px;}
+  #task-dialog .pm-task-read-body {padding:16px;}
+  #task-dialog #pm-task-read-title {font-size:19px;}
+  #task-dialog .pm-task-read-grid {gap:12px 14px;}
+  #task-dialog .pm-task-read-actions .icon-button {width:40px;height:40px;}
+}
+}

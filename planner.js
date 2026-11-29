@@ -3076,8 +3076,104 @@ function render() {
 function fillBucketSelect(select, planId, current = '') {
   setOptions(select, state.buckets.filter(bucket => bucket.planId === planId && !bucket.deleted).sort((a, b) => a.order - b.order).map(bucket => [bucket.id, bucket.name]), current, ['', 'Sem bucket'])
 }
-function openTask(task = null, defaults = {}) {
+// Consulta somente leitura; o lápis abre o formulário original no mesmo diálogo.
+function showTaskDetails(task){
+  const dialog=$('task-dialog')
+  let panel=$('pm-task-read-panel')
+  if(!panel){
+    panel=node('div',{id:'pm-task-read-panel',class:'pm-task-read-panel'})
+    dialog.prepend(panel)
+  }
+  const current=liveTasks().find(item=>item.id===task.id)||task
+  $('task-form').hidden=true
+  panel.hidden=false
+  dialog.classList.add('pm-task-existing-popup','pm-task-read-mode')
+  dialog.setAttribute('aria-labelledby','pm-task-read-title')
+  $('task-id').value=current.id||''
+  const edit=button('',()=>{
+    const latest=liveTasks().find(item=>item.id===current.id)
+    if(!latest){
+      feedback.textContent='Esta demanda não está mais disponível. Feche e atualize a tela.'
+      return
+    }
+    openTask(latest,{},true)
+  },'icon-button pm-task-read-edit')
+  edit.title='Editar demanda'
+  edit.setAttribute('aria-label','Editar demanda')
+  const pencil=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  pencil.setAttribute('viewBox','0 0 24 24');pencil.setAttribute('aria-hidden','true')
+  const pencilPath=document.createElementNS(pencil.namespaceURI,'path')
+  pencilPath.setAttribute('d','M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z')
+  pencilPath.setAttribute('fill','none');pencilPath.setAttribute('stroke','currentColor')
+  pencilPath.setAttribute('stroke-width','1.8');pencilPath.setAttribute('stroke-linecap','round');pencilPath.setAttribute('stroke-linejoin','round')
+  pencil.append(pencilPath);edit.append(pencil)
+  const close=button('×',()=>dialog.close(),'icon-button')
+  close.setAttribute('aria-label','Fechar demanda')
+  const header=node('div',{class:'pm-task-read-header'},[
+    node('div',{class:'pm-task-read-heading'},[
+      pmText('p','pm-task-read-kicker','DEMANDA · '+planName(current.planId)),
+      node('h2',{id:'pm-task-read-title',text:current.title||'Sem título'})
+    ]),
+    node('div',{class:'pm-task-read-actions'},[edit,close])
+  ])
+  const status=current.status==='done'?'Concluída':pmIsReview(current)?'Em revisão':labels[current.status]||'A fazer'
+  const statusKind=current.status==='done'?'done':pmIsReview(current)?'review':current.status==='doing'?'doing':'todo'
+  const dateLabel=date=>date?formatDate(date):'Não definida'
+  const event=liveEvents().find(item=>item.id===current.eventId)
+  const people=(current.assignees||[]).map(person=>person.name||person.email).filter(Boolean)
+  const details=node('dl',{class:'pm-task-read-grid'})
+  function field(label,content){
+    details.append(node('div',{class:'pm-task-read-field'},[node('dt',{text:label}),node('dd',{},typeof content==='string'?content:content)]))
+  }
+  field('Situação',pmText('span','pm-task-read-status is-'+statusKind,status))
+  field('Prioridade',pmText('span','pm-task-read-priority is-'+(current.priority||'normal'),pmPriorityLabel(current.priority)))
+  field('Início',dateLabel(current.startDate))
+  field('Entrega',pmText('span',isOverdue(current,todayISO())?'pm-task-read-overdue':'',dateLabel(current.dueDate)))
+  field('Equipe',current.team||'Não definida')
+  field('Responsáveis',people.join(' · ')||'Sem responsável')
+  field('Plano',planName(current.planId))
+  field('Coluna do quadro',current.bucketId?bucketName(current.bucketId):'Sem coluna')
+  field('Evento-alvo',event?event.title+(event.startDate?' · '+dateLabel(event.startDate):''):current.eventId?'Evento indisponível':'Sem evento-alvo')
+  field('Repetição',planCycleConfig(current.planId)?'Controlada pelo plano':taskRecurrence(current)?recurrenceLabel(current):'Não repetir')
+  const sections=node('div',{class:'pm-task-read-sections'})
+  function section(title,content){
+    sections.append(node('section',{class:'pm-task-read-section'},[node('h3',{text:title}),content]))
+  }
+  section('Descrição',pmText('p','pm-task-read-description',current.description||'Sem descrição.'))
+  const checklist=current.checklist||[]
+  const completed=checklist.filter(item=>item.done).length
+  const checkContent=node('div',{class:'pm-task-read-check-content'})
+  if(checklist.length){
+    const progress=node('progress',{max:checklist.length,value:completed,'aria-label':'Progresso do checklist'})
+    checkContent.append(node('div',{class:'pm-task-read-progress'},[progress,pmText('small','',completed+'/'+checklist.length+' concluídos')]))
+    checkContent.append(node('ul',{class:'pm-task-read-checklist'},checklist.map(item=>node('li',{class:item.done?'is-done':''},[
+      node('span',{class:'pm-task-read-check-icon',text:item.done?'✓':'','aria-hidden':'true'}),
+      node('span',{class:'pm-task-read-check-text',text:item.text||''}),
+      node('span',{class:'field-visually-hidden',text:item.done?'Concluído':'Pendente'})
+    ]))))
+  }else checkContent.append(pmText('p','pm-muted','Nenhuma etapa cadastrada.'))
+  section('Checklist',checkContent)
+  section('Dependências',current.dependencyIds?.length?pmDependencyPanel(current,pmDependencyIndex([current]),'list'):pmText('p','pm-muted','Nenhuma dependência.'))
+  const history=node('details',{id:'pm-task-read-history',class:'pm-task-read-history'})
+  renderTaskActivity(history,current,activity,activityState)
+  sections.append(history)
+  const feedback=node('p',{class:'feedback pm-task-read-feedback',role:'status','aria-live':'polite',text:current.reviewRequired?current.reviewReason||'Esta demanda precisa de revisão.':''})
+  const content=node('div',{class:'pm-task-read-body'},[details,sections,feedback])
+  panel.replaceChildren(header,content)
+  if(!dialog.open)dialog.showModal()
+  content.scrollTop=0
+  close.focus()
+}
+function openTask(task = null, defaults = {}, editExisting = false) {
+  if (task && editExisting !== true) return showTaskDetails(task)
   if (!task && !requirePlan()) return
+  const dialog=$('task-dialog')
+  const readPanel=$('pm-task-read-panel')
+  if(readPanel)readPanel.hidden=true
+  $('task-form').hidden=false
+  dialog.classList.remove('pm-task-read-mode')
+  dialog.classList.toggle('pm-task-existing-popup',Boolean(task))
+  dialog.setAttribute('aria-labelledby','task-dialog-title')
   $('task-form').reset()
   formWizards.task?.reset({ editing: Boolean(task) })
   $('task-feedback').textContent = ''
@@ -3126,7 +3222,8 @@ function openTask(task = null, defaults = {}) {
   renderTaskActivity($('task-history'),task,activity,activityState)
   updateTaskEventFields()
   $('delete-task-button').hidden = !task
-  $('task-dialog').showModal()
+  if(!dialog.open)dialog.showModal()
+  else $('task-form').querySelector('.dialog-body').scrollTop=0
   $('task-title').focus()
 }
 function updateTaskEventFields(recalculate = false) {
@@ -3861,13 +3958,19 @@ const store = createPlannerStore({
     activityState = 'loaded'
     activityError = ''
     if(session.status === 'authorized' && currentView === 'reports')render()
-    if($('task-dialog').open)renderTaskActivity($('task-history'),byId('tasks',value('task-id')),activity,activityState)
+    if($('task-dialog').open){
+      const target=$('task-dialog').classList.contains('pm-task-read-mode')?$('pm-task-read-history'):$('task-history')
+      if(target)renderTaskActivity(target,byId('tasks',value('task-id')),activity,activityState)
+    }
   },
   onActivityError(error) {
     activityState = 'error'
     activityError = error?.message || 'Falha ao consultar as atividades.'
     if(session.status === 'authorized' && currentView === 'reports')render()
-    if($('task-dialog').open)renderTaskActivity($('task-history'),byId('tasks',value('task-id')),activity,activityState)
+    if($('task-dialog').open){
+      const target=$('task-dialog').classList.contains('pm-task-read-mode')?$('pm-task-read-history'):$('task-history')
+      if(target)renderTaskActivity(target,byId('tasks',value('task-id')),activity,activityState)
+    }
   },
   onSession(next) {
     if (['signed-out', 'pending', 'error'].includes(next.status)
