@@ -2042,6 +2042,42 @@ function pmDependencyIndex(visibleTasks){
 function pmDependencyPanel(task,index,mode){
   if(!task.dependencyIds?.length)return mode==='list'?pmText('span','pm-muted','—'):null
   const entries=index.get(task.id)||[]
+  if(mode==='list'){
+    const panel=node('div',{class:'pm-task-dependency-list',style:'display:grid;gap:5px;min-width:125px;max-width:260px;'})
+    const items=entries.length?entries:[{title:'Dependência não resolvida',status:'Indisponível',done:false}]
+    for(const entry of items){
+      const kind=!entry.task?'missing':entry.done?'done':pmIsReview(entry.task)?'review':entry.task.status==='doing'?'doing':'todo'
+      const icons={
+        todo:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','var(--ds-muted,var(--pm-muted))'],
+        doing:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2','var(--ds-blue,#3979d5)'],
+        done:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M8 12l3 3 5-6','var(--ds-accent,var(--pm-green))'],
+        review:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M8 12h8 M12 8v8','var(--ds-amber,#a06e22)'],
+        missing:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v6 M12 16h.01','var(--ds-red,#a93c38)']
+      }
+      const [pathData,color]=icons[kind]
+      const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
+      icon.setAttribute('viewBox','0 0 24 24')
+      icon.setAttribute('role','img')
+      const description=entry.status+(entry.date?' · '+pmShort(entry.date):'')
+      icon.setAttribute('aria-label',description)
+      icon.setAttribute('style','width:14px;height:14px;flex:0 0 14px;display:block;color:'+color)
+      const tip=document.createElementNS(icon.namespaceURI,'title')
+      tip.textContent=description
+      const path=document.createElementNS(icon.namespaceURI,'path')
+      path.setAttribute('d',pathData)
+      path.setAttribute('fill','none')
+      path.setAttribute('stroke','currentColor')
+      path.setAttribute('stroke-width','1.9')
+      path.setAttribute('stroke-linecap','round')
+      path.setAttribute('stroke-linejoin','round')
+      icon.append(tip,path)
+      const title=entry.task?pmButton(entry.title,()=>openTask(entry.task),'pm-table-task'):pmText('span','',entry.title)
+      title.style.cssText='font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:left;'
+      title.title=(entry.task?'Abrir demanda anterior: ':'')+entry.title+' · '+description
+      panel.append(node('div',{class:'pm-task-dependency-item',style:'display:flex;align-items:center;gap:6px;min-width:0'},[icon,title]))
+    }
+    return panel
+  }
   // An unresolved reference must never be shown as ready.
   const ready=entries.length>0&&entries.every(entry=>entry.done)
   const heading=pmText('span','pm-kanban-ontrack '+(ready?'pm-kanban-on-time':'pm-kanban-today'),
