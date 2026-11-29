@@ -1328,7 +1328,7 @@ function pmIcon(kind='calendar') {
     theater:'M12.3 4.2c2.8-1.3 5.7-1.3 8.5-.1v5.8c0 3-1.7 5.4-4.1 7l-2-1.4 M14.6 7h.01 M18.5 7h.01 M14.1 11.5q2.2-2.7 4.8 0 M3.3 8.5c2.8-1.3 5.8-1.3 8.6 0v5.3c0 3-1.9 5.7-4.3 7.2-2.7-1.7-4.3-4.2-4.3-7.2z M5.6 11.6h.01 M9.5 11.6h.01 M5.1 15.3q2.4 2.6 4.8 0',
     camera:'M3 6h12v12H3zM15 10l6-4v12l-6-4z',
     mixer:'M5 3v4m0 4v10m7-18v10m0 4v4m7-18v3m0 4v11M3 7h4v4H3zM10 13h4v4h-4zM17 6h4v4h-4z',
-    screen:'M2 4h20v3H2zM4 7v9h16V7M12 16v3m0 0-5 3m5-3 5 3',
+    screen:'M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z M19 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0z M5 10.5h5m-5 3h5M5 18v2m14-2v2',
     church:'M3 21V10l9-7 9 7v11H3m6 0v-7h6v7M12 2v7m-3-4h6',
     checklist:'M8 4h13v17H3V4h3m2-2h8v4H8zM7 11l2 2 3-4m2 3h4M7 17h11',
     resource:'M3 7h18v14H3zM5 3h14v4M3 11h18m-12 3h6',
