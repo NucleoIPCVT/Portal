@@ -1,6 +1,6 @@
 import { createPlannerStore } from './planner-store.js?v=20261117-source-settings-v1'
 import { renderTaskActivity } from './planner-reports.js?v=20261129-tarefas-equipes'
-import { renderPlannerDashboard } from './planner-reports-dashboard.js?v=20261129-tarefas-equipes'
+import { renderPerformanceDashboard } from './planner-performance.js?v=20261129-weekly-v1'
 import { downloadProjectTemplate, readProjectFile, existingProjectByName } from './planner-excel-import.js?v=20261129-tarefas-equipes'
 import { hasPanelEntry, clearPanelEntry } from './comissao-entrada.js?v=20261114-v1'
 
@@ -2928,10 +2928,11 @@ function pmTodayView(content) {
 }
 
 function pmRenderMain(content,tasks){
-  if(currentView==='reports')return renderPlannerDashboard({
-    content,tasks:liveTasks(),plans:activePlans(),buckets:state.buckets,
+  if(currentView==='reports')return renderPerformanceDashboard({
+    content,tasks:liveTasks(),plans:activePlans(),events:liveEvents(),
     activities:activity,activityState,activityError,today:todayISO(),
-    openTask,rerender:render
+    openTask,rerender:render,resolveDependencies:resolveGanttDependencies,
+    recurrence:taskRecurrence,cycleConfigOf:planCycleConfig,taskFamilyOf:taskPlanFamily
   })
   if(currentView==='calendar-all')return calendarMode==='week'?pmWeekView(content,tasks):calendarMode==='year'?pmYearView(content,tasks):pmMonthView(content,tasks)
   if(currentView==='list')return pmDemandView(content,tasks)
