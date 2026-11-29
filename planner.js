@@ -2105,6 +2105,24 @@ function pmDependencyPanel(task,index,mode){
   return panel
 }
 
+function pmGridPriorityFlag(priority){
+  const kind=['low','normal','high','urgent'].includes(priority)?priority:'normal'
+  const title=kind==='normal'?'Normal':pmPriorityLabel(kind)
+  const color={low:'var(--ds-muted,var(--pm-muted))',normal:'var(--ds-amber,#a06e22)',high:'var(--ds-red,#a93c38)',urgent:'var(--ds-red,#a93c38)'}[kind]
+  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  icon.setAttribute('viewBox','0 0 24 24')
+  icon.setAttribute('aria-hidden','true')
+  icon.setAttribute('style','width:17px;height:17px;display:block;flex:none')
+  const path=document.createElementNS(icon.namespaceURI,'path')
+  path.setAttribute('d','M5 21V3m0 1c4-3 8 3 14 0v10c-6 3-10-3-14 0')
+  path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8')
+  path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round')
+  path.setAttribute('fill',kind==='urgent'?'currentColor':'none')
+  icon.append(path)
+  return node('span',{class:'pm-grid-priority-flag',role:'img',title:'Prioridade: '+title,'aria-label':'Prioridade: '+title,style:'display:inline-flex;align-items:center;gap:3px;color:'+color},[
+    icon,kind==='urgent'?node('span',{'aria-hidden':'true',text:'!',style:'font-size:12px;font-weight:750'}):null
+  ])
+}
 function pmDemandView(content,tasks) {
   pmTaskTools(content,tasks,'list')
   function statusOrder(task) {
@@ -2126,12 +2144,11 @@ function pmDemandView(content,tasks) {
   const rows = sorted.map((task, i) => ({
     task, label: i === 0 || groupLabel(sorted[i-1]) !== groupLabel(task) ? groupLabel(task) : ''
   }))
-  const dependencyIndex=pmDependencyIndex(sorted)
   const table=pmGroup('table','pm-demand-table')
-  table.append(node('thead',{},node('tr',{},['','Demanda','Plano','Equipe','Responsável','Prazo','Status','Dependências','Prioridade',''].map(x=>node('th',{scope:'col',text:x})))))
+  table.append(node('thead',{},node('tr',{},['','Demanda','Plano','Equipe','Responsável','Prazo','Status','Prioridade',''].map(x=>node('th',{scope:'col',text:x})))))
   const body=node('tbody')
   for(const {task,label} of rows){
-    if(label)body.append(node('tr',{class:'pm-group-row'},node('td',{colSpan:10,text:label})))
+    if(label)body.append(node('tr',{class:'pm-group-row'},node('td',{colSpan:9,text:label})))
     const check=node('input',{type:'checkbox',checked:task.status==='done','aria-label':'Concluir '+task.title,onChange:async e=>{try{await pmComplete(task,e.target.checked)}catch{e.target.checked=task.status==='done'}}})
     body.append(node('tr',{},[
       node('td',{},check),
@@ -2141,8 +2158,7 @@ function pmDemandView(content,tasks) {
       node('td',{},pmGroup('div','pm-table-person',[pmAvatarFor(task),pmText('span','',pmPerson(task))])),
       node('td',{class:isOverdue(task,todayISO())?'pm-overdue':'' ,text:task.dueDate?pmShort(task.dueDate):'Sem prazo'}),
       node('td',{},pmText('span','pm-status-chip pm-status-'+task.status,labels[task.status]||'A fazer')),
-      node('td',{},pmDependencyPanel(task,dependencyIndex,'list')),
-      node('td',{},pmText('span','pm-priority-chip pm-priority-'+(task.priority||'normal'),pmPriorityLabel(task.priority))),
+      node('td',{},pmGridPriorityFlag(task.priority)),
       node('td',{},pmButton('⋮',()=>openTask(task),'pm-table-menu'))
     ]))
   }
