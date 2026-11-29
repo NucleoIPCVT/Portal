@@ -94,3 +94,31 @@ function convertPrepared(prepared){
 }
 export { plainLines, htmlLines, convertClipboard, preparePaste, convertPrepared, isChord };
 
+
+
+/* Modelo visual independente do texto exportado. */
+function previewLines(value){
+ return String(value||'').replace(/\r\n?/g,'\n').split('\n').map(line=>{
+  const parts=[];let cursor=0,count=0;
+  for(const match of line.matchAll(/\[([^\]\n]+)\]/g)){
+   if(!isChord(match[1]))continue;
+   if(match.index>cursor)parts.push({type:'text',text:line.slice(cursor,match.index)});
+   parts.push({type:'chord',text:match[1]});count++;cursor=match.index+match[0].length;
+  }
+  if(cursor<line.length)parts.push({type:'text',text:line.slice(cursor)});
+  if(!count)return {kind:line.trim()?'plain':'blank',text:line,count:0};
+  const lyric=parts.filter(p=>p.type==='text').map(p=>p.text).join('');
+  // Introduções e solos: os acordes e o número de repetições ficam na mesma linha.
+  if(!lyric.replace(/\(\s*\d+\s*[xX×]\s*\)/g,'').replace(/[\s|()]+/g,''))return {kind:'instrumental',parts,count};
+  const cells=[];let current={chord:'',lyric:''};
+  for(const part of parts){
+   if(part.type==='chord'){
+    if(current.chord||current.lyric)cells.push(current);
+    current={chord:part.text,lyric:''};
+   }else current.lyric+=part.text;
+  }
+  if(current.chord||current.lyric)cells.push(current);
+  return {kind:'sung',cells,count};
+ });
+}
+export { previewLines };
