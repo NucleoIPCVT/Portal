@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebas
 import { getAuth,onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 import { getFirestore,doc,onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 import { hasPanelEntry } from './comissao-entrada.js?v=20261124-cifras-v1';
-import { preparePaste, convertPrepared, isChord } from './conversor-cifras-core.js?v=20261124-colar-v8';
+import { preparePaste, convertPrepared, previewLines } from './conversor-cifras-core.js?v=20261129-preview-v9';
 const firebase=initializeApp({
   apiKey: 'AIzaSyAg9w5QohkcmXUFRgLfSI5Sh1chnCD1Owc',
   authDomain: 'repertorio-ipcvt.firebaseapp.com',
@@ -78,9 +78,58 @@ $('paste-box').addEventListener('paste',event=>{
 $('paste-box').addEventListener('input',()=>{prepared=null;updateSourceInfo()});
 $('manual-convert').onclick=convertSource;
 $('clear-source').onclick=()=>{if(!allowed)return;if($('paste-box').value&&!confirm('Limpar a cifra original?'))return;prepared=null;$('paste-box').value='';$('source-info').textContent='';status('Campo original limpo.');$('paste-box').focus()};
-function render(){const value=$('editor').value,preview=$('preview');preview.replaceChildren();let count=0;for(const part of value.split(/(\[[^\]\n]+\])/g)){if(/^\[[^\]\n]+\]$/.test(part)){const span=document.createElement('span');const chord=isChord(part.slice(1,-1));span.className=chord?'chord':'part';span.textContent=part;preview.append(span);if(chord)count++}else preview.append(document.createTextNode(part))}$('count').textContent=count+' acordes';$('copy').disabled=!value.trim();$('txt').disabled=!value.trim();$('undo').disabled=!original||original===value}
+
+let copiedValue=null,copyTimer=null;
+function copyFeedback(state,message=''){
+ clearTimeout(copyTimer);const btn=$('copy');
+ btn.classList.toggle('copied',state==='success');
+ btn.querySelector('i').className=state==='success'?'ph ph-check-circle':'ph ph-copy';
+ $('copy-label').textContent=state==='success'?'Copiado!':'Copiar cifra';
+ const feedback=$('copy-feedback');feedback.textContent=message;
+ feedback.dataset.state=state;feedback.hidden=!message;
+ if(state==='success')copyTimer=setTimeout(()=>copyFeedback(''),3500);
+}
+function render(){
+ const value=$('editor').value,preview=$('preview');preview.replaceChildren();
+ if(copiedValue!==value){copiedValue=null;copyFeedback('')}
+ let count=0;
+ if(value){
+  for(const line of previewLines(value)){
+   count+=line.count;
+   const row=document.createElement('div');row.className='score-line '+line.kind;
+   if(line.kind==='blank')row.setAttribute('aria-hidden','true');
+   else if(line.kind==='plain')row.textContent=line.text;
+   else if(line.kind==='instrumental'){
+    for(const part of line.parts){const span=document.createElement('span');span.className=part.type==='chord'?'chord':'score-text';span.textContent=part.text;row.append(span)}
+   }else{
+    for(const cell of line.cells){
+     const column=document.createElement('span');column.className='score-cell';
+     const chord=document.createElement('span');chord.className='chord score-chord';chord.textContent=cell.chord;
+     const lyric=document.createElement('span');lyric.className='score-lyric';lyric.textContent=cell.lyric;
+     column.append(chord,lyric);row.append(column);
+    }
+   }
+   preview.append(row);
+  }
+ }
+ $('count').textContent=count+' acordes';$('copy').disabled=!value.trim();$('txt').disabled=!value.trim();$('undo').disabled=!original||original===value;
+}
 $('editor').oninput=render;$('undo').onclick=()=>{if(allowed&&confirm('Restaurar a cifra importada e descartar edições?')){$('editor').value=original;render()}};$('clear').onclick=()=>{if(allowed&&(!$('editor').value||confirm('Limpar a cifra atual?'))){$('editor').value='';original='';render();status('Editor limpo.')}};
-$('copy').onclick=async()=>{if(!allowed)return;try{await navigator.clipboard.writeText($('editor').value);status('Cifra copiada. Cole no aplicativo de louvor.')}catch{$('editor').focus();$('editor').select();status('Texto selecionado. Pressione Ctrl+C para copiar.',true)}};
+
+$('copy').onclick=async()=>{
+ if(!allowed)return;
+ const value=$('editor').value;if(!value.trim())return;
+ try{
+  if(!navigator.clipboard?.writeText)throw Error('Clipboard API indisponível');
+  await navigator.clipboard.writeText(value);
+ }catch{
+  const editor=$('editor');editor.focus();editor.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}
+  if(!ok){copyFeedback('error','Texto selecionado. Use Ctrl+C ou a opção Copiar do celular.');return}
+ }
+ if(!allowed||$('editor').value!==value)return;
+ copiedValue=value;copyFeedback('success','Cifra copiada para a área de transferência.');
+};
 function save(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 $('txt').onclick=()=>{if(allowed)save(new Blob([$('editor').value],{type:'text/plain;charset=utf-8'}),'cifra-ipcvt.txt')};
 render();
