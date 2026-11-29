@@ -4,16 +4,26 @@
  */
 export const TEAM_METADATA_PREFIX = 'team_meta_v1_'
 export const TEAM_ICON_PRESETS = [
-  ['team','Pessoas'],['music','Música'],['screen','Projeção'],
+  ['team','Pessoas'],['music','Música'],['camera','Filmadora'],['mixer','Mesa de som'],['screen','Projeção'],
   ['church','Culto'],['checklist','Checklist'],['resource','Equipamento'],
   ['document','Documentos'],['calendar','Agenda'],
   ['flag','Coordenação'],['plan','Planejamento'],['clock','Horários'],
   ['theater','Teatro']
 ]
 export const DEFAULT_TEAM_NAMES =
-  ['Louvor','Litúrgico','Técnica','Mídia','Comunicação','Comissão']
+  ['Louvor','Litúrgico','Técnica','Mídia','Projeção','Comunicação','Comissão']
 export const normalizedTeamName = value => String(value||'')
   .normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR')
+
+export function teamPresetFor(name){
+  return /louvor|música/i.test(name)?'music'
+    :/m[ií]dia|transmiss/i.test(name)?'camera'
+    :/t[eé]cnica/i.test(name)?'mixer'
+    :/proje/i.test(name)?'screen'
+    :/lit[uú]rg|celebra|culto/i.test(name)?'church'
+    :/comunica/i.test(name)?'document'
+    :'team'
+}
 
 export function parseTeamMetadata(record) {
   if (!record?.deleted || !String(record.id||'').startsWith(TEAM_METADATA_PREFIX))return null
@@ -24,7 +34,11 @@ export function parseTeamMetadata(record) {
   if(typeof data.icon.value!=='string')return null
   if(data.icon.type==='preset'&&!TEAM_ICON_PRESETS.some(([id])=>id===data.icon.value))return null
   if(data.icon.type==='svg'&&(data.icon.value.length>8500||!data.icon.value.startsWith('<svg')))return null
-  return {name:record.team,icon:{type:data.icon.type,value:data.icon.value},record}
+  // Cadastros antigos das equipes de mídia e técnica usavam a mesma tela de projeção.
+  const preset=teamPresetFor(record.team)
+  const oldScreen=data.icon.type==='preset' && data.icon.value==='screen' && !data.presetVersion
+    && (preset==='camera' || preset==='mixer')
+  return {name:record.team,icon:{type:data.icon.type,value:oldScreen?preset:data.icon.value},record}
 }
 
 export function teamMetadataTask(name,icon,planId,id,previous=null) {
@@ -35,7 +49,7 @@ export function teamMetadataTask(name,icon,planId,id,previous=null) {
   if(!icon||!['preset','svg'].includes(icon.type))throw new Error('Escolha um ícone válido.')
   if(icon.type==='preset'&&!TEAM_ICON_PRESETS.some(([value])=>value===icon.value))throw new Error('Ícone predefinido inválido.')
   if(icon.type==='svg'&&(typeof icon.value!=='string'||!icon.value.startsWith('<svg')||icon.value.length>8500))throw new Error('O SVG ultrapassa o limite permitido.')
-  const description=JSON.stringify({v:1,icon})
+  const description=JSON.stringify(icon.type==='preset' ? {v:1,presetVersion:2,icon} : {v:1,icon})
   if(description.length>10000)throw new Error('O SVG é grande demais para o cadastro da equipe.')
   return {
     ...(previous||{}),id,planId,

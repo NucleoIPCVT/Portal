@@ -1,18 +1,18 @@
 import { createPlannerStore } from './planner-store.js?v=20261117-source-settings-v1'
-import { renderTaskActivity } from './planner-reports.js?v=20261116-relatorios-v3'
-import { renderPlannerDashboard } from './planner-reports-dashboard.js?v=20261116-aging-v5'
-import { downloadProjectTemplate, readProjectFile, existingProjectByName } from './planner-excel-import.js?v=20261114-project-import-v2'
+import { renderTaskActivity } from './planner-reports.js?v=20261129-tarefas-equipes'
+import { renderPlannerDashboard } from './planner-reports-dashboard.js?v=20261129-tarefas-equipes'
+import { downloadProjectTemplate, readProjectFile, existingProjectByName } from './planner-excel-import.js?v=20261129-tarefas-equipes'
 import { hasPanelEntry, clearPanelEntry } from './comissao-entrada.js?v=20261114-v1'
 
 // O link isolado não abre o Planner: a entrada precisa ser iniciada no painel.
 if (!hasPanelEntry('planner')) window.location.replace('comissao.html')
 import {
   TEAM_METADATA_PREFIX,TEAM_ICON_PRESETS,DEFAULT_TEAM_NAMES,
-  normalizedTeamName,parseTeamMetadata,teamMetadataTask,
+  teamPresetFor,normalizedTeamName,parseTeamMetadata,teamMetadataTask,
   teamMetadataId,sanitizeTeamSvg,teamSvgUrl
-} from './planner-team-icons.js?v=20261113-teatro-v1'
+} from './planner-team-icons.js?v=20261129-tarefas-equipes'
 import { ganttLinkRoutes } from './planner-gantt-links.js?v=20261113-solid-links-v2'
-import { renderGanttWorkspace, selectGanttPlanContext } from './planner-gantt-workspace.js?v=20261116-weekdays-v1'
+import { renderGanttWorkspace, selectGanttPlanContext } from './planner-gantt-workspace.js?v=20261129-tarefas-equipes'
 import { routineMigrationPlan } from './planner-routine-migration.js?v=20261113-unified-v1'
 import {
   parsePlanCycleConfig,planCycleConfigRecord,planCycleConfigId,
@@ -28,7 +28,7 @@ import {
 import { todayISO, addDays, formatDate, calendarCells, computeSummary, validateTask, isOverdue, taskProgress, generateWeeklyTasks } from './planner-core.js'
 import { createTaskEditor } from './planner-task-editor.js?v=20261116-keep-v1'
 import { taskCreationContext } from './planner-task-context.js'
-import { BOARD_GROUPINGS, groupBoardTasks, moveBoardTask } from './planner-board.js?v=20261112-planner-01'
+import { BOARD_GROUPINGS, groupBoardTasks, moveBoardTask } from './planner-board.js?v=20261129-tarefas-equipes'
 import { GoogleCalendarClient } from './planner-google.js'
 import { setupPlannerWizards } from './planner-form-wizard.js?v=20261116-dates-together-v1'
 import { publicCalendar, hasDirectGoogleAccess, parseCalendarSourceUrl, calendarWebUrl, summarizeCalendarEvents, diffCalendarEvents } from './planner-public.js?v=20261116-multi-source-ids-v1'
@@ -38,8 +38,8 @@ import { selectedHomeImageMonth, setupHomeImageSettings } from './planner-home-i
 
 const $ = id => document.getElementById(id)
 const formWizards = setupPlannerWizards()
-const labels = { todo: 'Não iniciada', doing: 'Em andamento', done: 'Concluída', low: 'Baixa', normal: 'Normal', high: 'Alta', urgent: 'Urgente' }
-const teams = ['Louvor', 'Litúrgico', 'Técnica', 'Mídia', 'Comunicação', 'Comissão']
+const labels = { todo: 'A fazer', doing: 'Em andamento', done: 'Concluída', low: 'Baixa', normal: 'Normal', high: 'Alta', urgent: 'Urgente' }
+const teams = DEFAULT_TEAM_NAMES
 let state = { plans: [], buckets: [], tasks: [], events: [], routines: [] }
 let activity = []
 let activityState = 'loading'
@@ -666,7 +666,7 @@ function renderSummary(content, tasks) {
   const summary = computeSummary(tasks, todayISO())
   const stats = [['Demandas', summary.total], ['Em andamento', summary.doing], ['Concluídas', summary.done], ['Atrasadas', summary.overdue], ['Próximos 7 dias', summary.dueSoon], ['Sem responsável', summary.unassigned]]
   content.append(node('div', { class: 'summary-grid' }, stats.map(([title, count]) => node('article', { class: 'stat-card' }, [node('span', { text: title }), node('strong', { text: count })]))))
-  const groups = [['Andamento', [['Não iniciadas', summary.todo], ['Em andamento', summary.doing], ['Concluídas', summary.done]]], ['Equipes', Object.entries(summary.byTeam || {}).map(([name, data]) => [name, data.total])], ['Prioridades', Object.entries(summary.byPriority || {}).map(([name, count]) => [labels[name], count])]]
+  const groups = [['Andamento', [['A fazer', summary.todo], ['Em andamento', summary.doing], ['Concluídas', summary.done]]], ['Equipes', Object.entries(summary.byTeam || {}).map(([name, data]) => [name, data.total])], ['Prioridades', Object.entries(summary.byPriority || {}).map(([name, count]) => [labels[name], count])]]
   const workload = new Map()
   for (const task of tasks.filter(task => task.status !== 'done')) for (const person of task.assignees || []) {
     const key = person.email || person.name.toLowerCase()
@@ -1326,7 +1326,9 @@ function pmIcon(kind='calendar') {
     music:'M9 18V5l11-2v13M9 5l11-2M9 8l11-2M9 18c0 2-6 3-6 0s6-3 6 0m11-2c0 2-6 3-6 0s6-3 6 0',
     // Máscaras clássicas de teatro: comédia (à frente) e tragédia (atrás).
     theater:'M12.3 4.2c2.8-1.3 5.7-1.3 8.5-.1v5.8c0 3-1.7 5.4-4.1 7l-2-1.4 M14.6 7h.01 M18.5 7h.01 M14.1 11.5q2.2-2.7 4.8 0 M3.3 8.5c2.8-1.3 5.8-1.3 8.6 0v5.3c0 3-1.9 5.7-4.3 7.2-2.7-1.7-4.3-4.2-4.3-7.2z M5.6 11.6h.01 M9.5 11.6h.01 M5.1 15.3q2.4 2.6 4.8 0',
-    screen:'M3 4h18v13H3zM8 21h8m-4-4v4M7 2v4m10-4v4',
+    camera:'M3 6h12v12H3zM15 10l6-4v12l-6-4z',
+    mixer:'M5 3v4m0 4v10m7-18v10m0 4v4m7-18v3m0 4v11M3 7h4v4H3zM10 13h4v4h-4zM17 6h4v4h-4z',
+    screen:'M2 4h20v3H2zM4 7v9h16V7M12 16v3m0 0-5 3m5-3 5 3',
     church:'M3 21V10l9-7 9 7v11H3m6 0v-7h6v7M12 2v7m-3-4h6',
     checklist:'M8 4h13v17H3V4h3m2-2h8v4H8zM7 11l2 2 3-4m2 3h4M7 17h11',
     resource:'M3 7h18v14H3zM5 3h14v4M3 11h18m-12 3h6',
@@ -1356,13 +1358,6 @@ function plannerTeamNames(){
 function teamRecordByName(name){
   const key=normalizedTeamName(name)
   return teamRecords().find(entry=>normalizedTeamName(entry.name)===key)||null
-}
-function teamPresetFor(name){
-  return /louvor|música/i.test(name)?'music'
-    :/m[ií]dia|t[eé]cnica|proje|transmiss/i.test(name)?'screen'
-    :/lit[uú]rg|celebra|culto/i.test(name)?'church'
-    :/comunica/i.test(name)?'document'
-    :'team'
 }
 function teamIconElement(icon,name=''){
   if(icon?.type==='svg'){
@@ -1839,7 +1834,7 @@ function pmGroupTaskLabel(task){
   if(boardGrouping==='event')return liveEvents().find(event=>event.id===task.eventId)?.title||'Sem evento-alvo'
   if(boardGrouping==='bucket')return bucketName(task.bucketId)
   if(boardGrouping==='assignee')return pmPerson(task)
-  return pmIsReview(task)?'Em revisão':(labels[task.status]||'Não iniciada')
+  return pmIsReview(task)?'Em revisão':(labels[task.status]||'A fazer')
 }
 function pmDueGroups(tasks){
   const columns=pmDueCategories.map(([id,label])=>({
@@ -1971,7 +1966,7 @@ function pmTaskTools(content,tasks,mode){
     options.map(([id,label])=>pmMenuOption(label,read()===id,()=>{write(id);pmFiltersOpen=false;render()})))
   popup.append(
     makeChoices('Prioridade',[['','Todas'],['urgent','Urgente'],['high','Alta'],['normal','Normal'],['low','Baixa']],()=>pmPriorityFilter,v=>pmPriorityFilter=v),
-    makeChoices('Status',[['','Todos'],['todo','Não iniciada'],['doing','Em andamento'],['done','Concluída']],()=>value('status-filter'),v=>$('status-filter').value=v),
+    makeChoices('Status',[['','Todos'],['todo','A fazer'],['doing','Em andamento'],['done','Concluída']],()=>value('status-filter'),v=>$('status-filter').value=v),
     makeChoices('Data de início',[['','Qualquer data'],['today','Hoje'],['week','Esta semana'],['next7','Próximos 7 dias'],['past','Antes de hoje'],['none','Sem data']],()=>pmDateStartFilter,v=>pmDateStartFilter=v),
     makeChoices('Data de conclusão',[['','Qualquer data'],['today','Hoje'],['week','Esta semana'],['next7','Próximos 7 dias'],['past','Antes de hoje'],['none','Sem prazo']],()=>pmDateDueFilter,v=>pmDateDueFilter=v)
   )
@@ -2031,7 +2026,7 @@ function pmDependencyIndex(visibleTasks){
     const predecessor=byTaskId.get(link.from)
     if(predecessor)append(link.to,{
       task:predecessor,title:predecessor.title,
-      status:predecessor.status==='done'?'Concluída':pmIsReview(predecessor)?'Em revisão':labels[predecessor.status]||'Não iniciada',
+      status:predecessor.status==='done'?'Concluída':pmIsReview(predecessor)?'Em revisão':labels[predecessor.status]||'A fazer',
       done:predecessor.status==='done',date:link.dateAligned?link.predecessorDate:''
     })
   }
@@ -2076,11 +2071,24 @@ function pmDependencyPanel(task,index,mode){
 
 function pmDemandView(content,tasks) {
   pmTaskTools(content,tasks,'list')
-  const sorted=pmTaskListItems(tasks).sort((a,b)=>
-    pmGroupTaskLabel(a).localeCompare(pmGroupTaskLabel(b),'pt-BR')||
-    (a.dueDate||'9999').localeCompare(b.dueDate||'9999'))
-  const rows=sorted.map((task,i)=>({
-    task,label:i===0||pmGroupTaskLabel(sorted[i-1])!==pmGroupTaskLabel(task)?pmGroupTaskLabel(task):''
+  function statusOrder(task) {
+    if (task.status === 'done') return 3
+    if (pmIsReview(task)) return 2
+    return task.status === 'doing' ? 1 : 0
+  }
+  const groupLabel = task => {
+    const label = pmGroupTaskLabel(task)
+    return task.status === 'done' && boardGrouping !== 'status' && boardGrouping !== 'dueDate'
+      ? 'Concluídas · ' + label : label
+  }
+  const sorted = pmTaskListItems(tasks).sort((a, b) => {
+    const completed = Number(a.status === 'done') - Number(b.status === 'done')
+    const group = boardGrouping === 'status' ? 0 : groupLabel(a).localeCompare(groupLabel(b), 'pt-BR')
+    return completed || group || statusOrder(a) - statusOrder(b)
+      || (a.dueDate || '9999').localeCompare(b.dueDate || '9999')
+  })
+  const rows = sorted.map((task, i) => ({
+    task, label: i === 0 || groupLabel(sorted[i-1]) !== groupLabel(task) ? groupLabel(task) : ''
   }))
   const dependencyIndex=pmDependencyIndex(sorted)
   const table=pmGroup('table','pm-demand-table')

@@ -6,7 +6,7 @@ let period = '30'
 let planId = ''
 let teamName = ''
 let historyQuery = ''
-const statusLabels = {todo:'Não iniciada',doing:'Em andamento',done:'Concluída'}
+const statusLabels = {todo:'A fazer',doing:'Em andamento',done:'Concluída'}
 const fieldLabels = {
   title:'Título',name:'Nome',description:'Descrição',status:'Situação',dueDate:'Prazo',
   startDate:'Início',priority:'Prioridade',assignees:'Responsáveis',team:'Equipe',
@@ -220,7 +220,7 @@ export function renderPlannerReports({
   if(tab==='overview'){
     const overview=$el('div','pm-report-panels')
     overview.append(chart('Andamento das demandas',Object.entries({
-      'Não iniciadas':filtered.filter(t=>t.status==='todo').length,
+      'A fazer':filtered.filter(t=>t.status==='todo').length,
       'Em andamento':filtered.filter(t=>t.status==='doing').length,'Concluídas':done.length
     }),null))
     const priorityEntries=[['Urgente',0],['Alta',0],['Normal',0],['Baixa',0]]

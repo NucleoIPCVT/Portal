@@ -139,7 +139,7 @@ Os IDs das demandas são temporários dentro do Excel (T01, T02 etc.).
 Em **Depende de**, liste IDs separados por ponto e vírgula (T01; T03).
 O importador conecta essas referências e impede IDs repetidos, dependências
 inexistentes e ciclos. Responsáveis: Nome; Nome <email@exemplo.com>; outro@email.com.
-Datas: DD/MM/AAAA ou AAAA-MM-DD. Status: Não iniciada, Em andamento,
+Datas: DD/MM/AAAA ou AAAA-MM-DD. Status: A fazer, Em andamento,
 Concluída. Prioridade: Baixa, Normal, Alta, Urgente.
 Checklist: itens separados por ponto e vírgula.
 

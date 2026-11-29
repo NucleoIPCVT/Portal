@@ -30,7 +30,7 @@ const muted=v=>txt('p','ip-muted',v)
 const format=n=>Number.isFinite(Number(n))?Number(n).toLocaleString('pt-BR'):'—'
 const owners=t=>(t.assignees||[]).map(p=>p?.name||p?.email).filter(Boolean).join(', ')||'Não atribuído'
 const priority=t=>({urgent:'Urgente',high:'Alta',normal:'Normal',low:'Baixa'})[t.priority]||'Normal'
-const status=t=>({todo:'Não iniciada',doing:'Em andamento',done:'Concluída'})[t.status]||'Não iniciada'
+const status=t=>({todo:'A fazer',doing:'Em andamento',done:'Concluída'})[t.status]||'A fazer'
 const domPeriod=['7','30','90','all']
 const titleOfFocus={all:'Fila de acompanhamento',late:'Demandas atrasadas',blocked:'Demandas bloqueadas',
  risk:'Demandas em atenção',stale:'Sem atualização há 7 dias ou mais',
@@ -449,7 +449,7 @@ function glossary(){
  const items=[
   ['Aging','Dias corridos desde a criação de uma demanda ainda aberta. O indicador médio exclui registros sem data de criação verificável.'],
   ['Paradas 7+','Demandas abertas sem atualização em pelo menos sete dias. O horário de atualização pode incluir ações automáticas.'],
-  ['Em atenção','Prazo nos próximos sete dias, sem atraso nem bloqueio, e com um sinal objetivo: não iniciada, prioridade alta/urgente, sem responsável ou sem atualização recente.'],
+  ['Em atenção','Prazo nos próximos sete dias, sem atraso nem bloqueio, e com um sinal objetivo: status “A fazer”, prioridade alta/urgente, sem responsável ou sem atualização recente.'],
   ['Bloqueadas','Demandas abertas cuja dependência ainda não foi concluída ou não foi encontrada. Uma tarefa atrasada e bloqueada aparece apenas como atrasada no gráfico de saúde.'],
   ['Entrega no prazo','Somente demandas concluídas com data de conclusão registrada e prazo conhecido no momento da conclusão entram no percentual.'],
   ['Fluxo semanal','Prazos usam as datas atuais das demandas. Conclusões usam somente eventos de histórico. Os dois números não medem necessariamente a mesma população.'],

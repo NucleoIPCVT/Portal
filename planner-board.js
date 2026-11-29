@@ -38,7 +38,7 @@ export function groupBoardTasks({ grouping = 'status', tasks = [], plans = [], b
       tasks.filter(task => task.bucketId === bucket.id), { planId: bucket.planId, bucketId: bucket.id }))
       .concat(group('', 'Sem etapa', tasks.filter(task => !visible.some(bucket => bucket.id === task.bucketId)), { bucketId: '' }))
   }
-  return [['todo', 'A Fazer'], ['doing', 'Em Andamento'], ['review', 'Em Revisão'], ['done', 'Concluído']]
+  return [['todo', 'A fazer'], ['doing', 'Em Andamento'], ['review', 'Em Revisão'], ['done', 'Concluído']]
     .map(([id, label]) => group(id, label, tasks.filter(task => boardTaskStatus(task, buckets) === id), { status: id === 'review' ? 'doing' : id }, id))
 }
 

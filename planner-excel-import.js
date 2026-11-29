@@ -42,7 +42,7 @@ export function downloadProjectTemplate(XLSX) {
     ['Etapa', 'Coluna do Kanban. Ex.: Planejamento, Execução, Revisão. Vazia = etapa sugerida pelo status.'],
     ['Responsáveis', 'Separe por ponto e vírgula. Ex.: Ana <ana@exemplo.com>; João. Máximo: 10.'],
     ['Datas', 'Use DD/MM/AAAA ou AAAA-MM-DD. A data final não pode ser anterior ao início.'],
-    ['Status', 'Não iniciada; Em andamento; Concluída. Vazio = Não iniciada.'],
+    ['Status', 'A fazer; Em andamento; Concluída. Vazio = A fazer.'],
     ['Prioridade', 'Baixa; Normal; Alta; Urgente. Vazio = Normal.'],
     ['Depende de', 'Títulos exatos de outras demandas, separados por ponto e vírgula. Ex.: Definir repertório; Elaborar arranjos. Sem ciclos.'],
     ['Checklist', 'Itens separados por ponto e vírgula. Máximo de 20 itens, até 300 caracteres cada.'],

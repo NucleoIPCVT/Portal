@@ -63,7 +63,7 @@ function statusLabel(task,today){
   if(task.status==='done')return 'Concluída'
   if(dateOk(task.dueDate)&&task.dueDate<today)return 'Atrasada'
   if(task.status==='doing')return 'Em andamento'
-  return 'Não iniciada'
+  return 'A fazer'
 }
 function taskCss(task,today){
   if(task.status==='done')return 'is-done'
@@ -554,7 +554,7 @@ export function renderGanttWorkspace(ctx){
   grid.append(tree,timeline);scroller.append(grid);card.append(scroller)
   const footer=element('div','pg-legend')
   for(const [cls,title] of [['is-plan','Plano'],['is-done','Concluída'],['is-doing','Em andamento'],
-    ['is-todo','Não iniciada'],['is-late','Em atraso'],['is-occurrence','Ocorrência']]){
+    ['is-todo','A fazer'],['is-late','Em atraso'],['is-occurrence','Ocorrência']]){
     const item=element('span','pg-legend-item')
     item.append(element('i','pg-key '+cls,''),element('span','',title))
     footer.append(item)

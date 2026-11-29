@@ -54,3 +54,14 @@ test('ícone do teatro (comédia e tragédia) pode ser salvo e recuperado',()=>{
   const parsed=parseTeamMetadata(record)
   assert.deepEqual(parsed.icon,{type:'preset',value:'theater'})
 })
+
+test('equipes técnicas recebem ícones distintos inclusive em cadastros antigos',()=>{
+  for (const [team,expected] of [['Mídia','camera'],['Técnica','mixer'],['Projeção','screen']]) {
+    const saved=teamMetadataTask(team,icon,'plano',id)
+    const legacy={...saved,description:JSON.stringify({v:1,icon})}
+    assert.equal(parseTeamMetadata(legacy).icon.value,expected)
+    assert.deepEqual(parseTeamMetadata(saved).icon,icon)
+    const custom={type:'preset',value:'music'}
+    assert.deepEqual(parseTeamMetadata({...saved,description:JSON.stringify({v:1,icon:custom})}).icon,custom)
+  }
+})
