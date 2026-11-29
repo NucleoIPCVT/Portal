@@ -1,0 +1,182 @@
+/* Planner IPCVT — Design System experimental v1.
+   Camada final, exclusiva do branch de redesign. Sem mudanças de lógica.
+   As cores semânticas das fontes de agenda e dos estados são preservadas. */
+@media screen {
+:root {
+  --ds-bg:#f4f6f5; --ds-surface:#fff; --ds-soft:#eef2f0; --ds-line:#dce2df;
+  --ds-ink:#202824; --ds-muted:#586660; --ds-accent:#245c43; --ds-on-accent:#fff;
+  --ds-active:#e3eee7; --ds-focus:#3979a6; --ds-radius:5px;
+  --ds-blue:#245c9e; --ds-blue-bg:#e9f1fc; --ds-red:#a73535; --ds-red-bg:#fceced;
+  --ds-amber:#805616; --ds-amber-bg:#fff3dd;
+  --cream:var(--ds-bg); --white:var(--ds-surface); --ink:var(--ds-ink);
+  --muted:var(--ds-muted); --line:var(--ds-line); --green:var(--ds-accent);
+  --radius:var(--ds-radius); --pm-ink:var(--ds-ink); --pm-muted:var(--ds-muted);
+  --pm-green:var(--ds-accent); --pm-paper:var(--ds-bg); --pm-card:var(--ds-surface);
+  --pm-border:var(--ds-line); --pm-sage:var(--ds-active);
+}
+:root[data-theme="dark"] {
+  --ds-bg:#141719; --ds-surface:#1e2225; --ds-soft:#272d30; --ds-line:#343a40;
+  --ds-ink:#e7ebe9; --ds-muted:#aebbb5; --ds-accent:#83b69a; --ds-on-accent:#10231a;
+  --ds-active:#293d33; --ds-focus:#8dc5ed; --ds-blue:#9ac5ff; --ds-blue-bg:#23364c;
+  --ds-red:#ffada9; --ds-red-bg:#442c30; --ds-amber:#f3ce8b; --ds-amber-bg:#42382a;
+  --cream:var(--ds-bg); --white:var(--ds-surface); --ink:var(--ds-ink); --muted:var(--ds-muted);
+  --line:var(--ds-line); --pm-ink:var(--ds-ink); --pm-muted:var(--ds-muted);
+  --pm-paper:var(--ds-bg); --pm-card:var(--ds-surface); --pm-border:var(--ds-line);
+  --graphite-bg:var(--ds-bg); --graphite-main:var(--ds-bg); --graphite-panel:var(--ds-surface);
+  --graphite-raised:var(--ds-soft); --graphite-input:var(--ds-surface); --graphite-border:var(--ds-line);
+  --graphite-text:var(--ds-ink); --graphite-muted:var(--ds-muted);
+}
+:root body[data-planner-design] {background:var(--ds-bg);color:var(--ds-ink);font-family:Inter,Arial,sans-serif;}
+:root body[data-planner-design] :is(button,input,select,textarea) {font-family:inherit;}
+:root body[data-planner-design] :is(button,input,select,textarea,a,summary):focus-visible {
+  outline:2px solid var(--ds-focus)!important;outline-offset:2px!important;
+}
+:root body[data-planner-design] :is(.access-card,.pending-access,.access-mark) {
+  border-radius:var(--ds-radius);box-shadow:none;
+}
+:root body[data-planner-design] .access-card h1 {font-family:Inter,Arial,sans-serif;font-weight:650;font-size:32px;letter-spacing:-.035em;}
+:root body[data-planner-design] #planner-app :is(.planner-main,.pm-topbar,.planner-sidebar) {
+  background:var(--ds-bg);color:var(--ds-ink);border-color:var(--ds-line);box-shadow:none;
+}
+:root body[data-planner-design] #planner-app .pm-topbar {background:var(--ds-surface);border-bottom:1px solid var(--ds-line);}
+:root body[data-planner-design] #planner-app .planner-sidebar {background:var(--ds-surface);border-right:1px solid var(--ds-line);}
+:root body[data-planner-design] #planner-app :is(.pm-brand,.pm-side-link,.sidebar-plan-link,.nav-extras button) {color:var(--ds-ink);}
+:root body[data-planner-design] #planner-app :is(.nav-group-label,.pm-topbar-context,.sidebar-source,.pm-heading-meta) {color:var(--ds-muted);}
+:root body[data-planner-design] #planner-app .view-nav :is(button.pm-side-link,.nav-extras button), 
+:root body[data-planner-design] #planner-app .sidebar-plan-link {border-radius:4px;font-weight:500;}
+:root body[data-planner-design] #planner-app .view-nav :is(button.pm-side-link,.nav-extras button):hover,
+:root body[data-planner-design] #planner-app .sidebar-plan-link:hover {background:var(--ds-soft);color:var(--ds-ink);}
+:root body[data-planner-design] #planner-app .view-nav :is(button.pm-side-link,.nav-extras button)[aria-pressed=true],
+:root body[data-planner-design] #planner-app .sidebar-plan-link[aria-current=page] {background:var(--ds-active);color:var(--ds-accent);font-weight:600;}
+:root body[data-planner-design] #planner-app .view-nav button.pm-side-link[aria-pressed=true]::before {background:var(--ds-accent);border-radius:0;}
+:root body[data-planner-design] #planner-app :is(.pm-heading-title,.pm-page-heading h2,.pm-home-title,.pg-title,.ip-hero-title) {
+  font-family:Inter,Arial,sans-serif;font-size:clamp(21px,2vw,26px);font-weight:650;letter-spacing:-.035em;color:var(--ds-ink);
+}
+:root body[data-planner-design] #planner-app :is(.pm-page-header,.pm-task-toolbar) {margin-bottom:16px;}
+:root body[data-planner-design] #planner-app :is(.pm-tool-icon,.pm-sidebar-toggle,.pm-theme-button,.pm-more-menu,.pm-toolbar-icon,.pm-filter-button,
+ .pm-light-button,.pm-arrow-button,.pm-primary-button,.pm-create-button,.pm-new-plan-action,.button,.pm-calendar-choice,
+ .pm-mode-button,.pm-scope-button,.pm-dropdown select,.pm-task-popover,.pm-group-popover,.pm-demand-tab,.pm-task-search input,
+ .pm-demand-search input,.pg-button,.pg-tool-button,.pg-pager,.pg-switcher,.pg-zoom,.ip-tab,.ip-filter select,.ip-export,.ip-reset) {
+  border-radius:4px;box-shadow:none;font-weight:550;
+}
+:root body[data-planner-design] #planner-app :is(.pm-light-button,.pm-arrow-button,.pm-mode-button,.pm-scope-button,.pm-calendar-choice,.pm-demand-tab) {
+  background:var(--ds-surface);color:var(--ds-muted);border:1px solid var(--ds-line);
+}
+:root body[data-planner-design] #planner-app :is(.pm-mode-button,.pm-scope-button,.pm-calendar-choice,.pm-demand-tab)[aria-pressed=true] {
+  background:var(--ds-active);color:var(--ds-accent);border-color:var(--ds-line);box-shadow:inset 0 -2px var(--ds-accent);
+}
+:root body[data-planner-design] #planner-app :is(.pm-mode-button,.pm-scope-button,.pm-calendar-choice,.pm-demand-tab):hover {background:var(--ds-soft);color:var(--ds-ink);}
+:root body[data-planner-design] :is(#planner-app .pm-primary-button,#planner-app .pm-create-demand,#planner-app .pm-create-plan,
+  #planner-app .button-primary,dialog .button-primary,dialog .pm-wizard-next,dialog .pm-wizard-submit) {
+  background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-on-accent);border-radius:4px;box-shadow:none;
+}
+:root body[data-planner-design] :is(#planner-app .pm-primary-button,#planner-app .pm-create-demand,#planner-app .pm-create-plan,
+  #planner-app .button-primary,dialog .button-primary,dialog .pm-wizard-next,dialog .pm-wizard-submit):hover:not(:disabled) {filter:brightness(.93);}
+:root body[data-planner-design] #planner-app :is(.pm-task-search input,.pm-demand-search input,.pm-dropdown select,.pm-task-popover,.pm-group-popover,.pm-more-menu) {
+  background:var(--ds-surface);border-color:var(--ds-line);color:var(--ds-ink);
+}
+/* Grade: cabeçalho fixo dentro da área rolável, contraste e hierarquia. */
+:root body[data-planner-design] #planner-app .pm-demand-table-wrap {background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:5px;box-shadow:none;}
+:root body[data-planner-design] #planner-app .pm-demand-table {font-size:13px;font-variant-numeric:tabular-nums;}
+:root body[data-planner-design] #planner-app .pm-demand-table th {
+  position:sticky;top:0;z-index:2;background:var(--ds-soft);color:var(--ds-muted);
+  font-size:12px;font-weight:600;padding:10px 12px;border-color:var(--ds-line);
+}
+:root body[data-planner-design] #planner-app .pm-demand-table td {color:var(--ds-ink);padding:9px 12px;border-bottom-color:var(--ds-line);}
+:root body[data-planner-design] #planner-app .pm-demand-table tbody tr:not(.pm-group-row):hover td {background:var(--ds-active);}
+:root body[data-planner-design] #planner-app .pm-demand-table .pm-group-row td {background:var(--ds-soft);color:var(--ds-muted);font-weight:600;}
+:root body[data-planner-design] #planner-app .pm-demand-table .pm-table-task {color:var(--ds-ink);font-weight:600;}
+:root body[data-planner-design] #planner-app :is(.pm-status-chip,.pm-priority-chip,.pm-team-tag) {border-radius:3px;font-weight:550;box-shadow:none;}
+:root body[data-planner-design] #planner-app .pm-status-todo {background:var(--ds-soft);color:var(--ds-muted);}
+:root body[data-planner-design] #planner-app .pm-status-doing {background:var(--ds-blue-bg);color:var(--ds-blue);}
+:root body[data-planner-design] #planner-app .pm-status-done {background:var(--ds-active);color:var(--ds-accent);}
+:root body[data-planner-design] #planner-app :is(.pm-priority-high,.pm-priority-urgent,.pm-overdue,.pm-kanban-late) {color:var(--ds-red);}
+:root body[data-planner-design] #planner-app .pm-priority-chip:is(.pm-priority-high,.pm-priority-urgent) {background:var(--ds-red-bg);}
+:root body[data-planner-design] #planner-app .pm-priority-chip.pm-priority-normal {background:var(--ds-amber-bg);color:var(--ds-amber);}
+:root body[data-planner-design] #planner-app .pm-priority-chip.pm-priority-low {background:var(--ds-soft);color:var(--ds-muted);}
+/* Kanban: superfícies neutras, sem interferir no drag and drop. */
+:root body[data-planner-design] #planner-app .pm-kanban-column {
+  background:var(--ds-soft);border:1px solid var(--ds-line);border-top:3px solid var(--ds-muted);border-radius:5px;box-shadow:none;
+}
+:root body[data-planner-design] #planner-app .pm-kanban-column.pm-column-doing {border-top-color:var(--ds-blue);}
+:root body[data-planner-design] #planner-app .pm-kanban-column.pm-column-review {border-top-color:var(--ds-amber);}
+:root body[data-planner-design] #planner-app .pm-kanban-column.pm-column-done {border-top-color:var(--ds-accent);}
+:root body[data-planner-design] #planner-app .pm-kanban-heading h3 {color:var(--ds-ink);font-size:14px;font-weight:600;}
+:root body[data-planner-design] #planner-app .pm-kanban-heading span {color:var(--ds-muted);}
+:root body[data-planner-design] #planner-app .pm-kanban-task {
+  background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:5px;box-shadow:none;padding:11px 12px;
+}
+:root body[data-planner-design] #planner-app .pm-kanban-task:hover {border-color:var(--ds-accent);}
+:root body[data-planner-design] #planner-app .pm-kanban-task .pm-kanban-title {color:var(--ds-ink);font-weight:600;}
+:root body[data-planner-design] #planner-app :is(.pm-kanban-details,.pm-kanban-card-foot) {border-color:var(--ds-line);}
+:root body[data-planner-design] #planner-app :is(.pm-kanban-plan,.pm-kanban-owner-text) {color:var(--ds-muted);}
+:root body[data-planner-design] #planner-app .pm-kanban-checklist {font-size:12px;accent-color:var(--ds-accent);}
+:root body[data-planner-design] #planner-app .pm-kanban-column.pm-drag-over {outline:2px dashed var(--ds-accent);outline-offset:-3px;}
+/* Calendários: não sobrescrever as cores das agendas de origem. */
+:root body[data-planner-design] #planner-app :is(.pm-month-calendar,.pm-week-agenda,.pm-week-pending,.calendar-grid) {border-radius:5px;border-color:var(--ds-line);box-shadow:none;background:var(--ds-surface);}
+:root body[data-planner-design] #planner-app :is(.pm-month-cell,.pm-week-column,.calendar-day) {border-color:var(--ds-line);border-radius:0;background:var(--ds-surface);color:var(--ds-ink);}
+:root body[data-planner-design] #planner-app :is(.pm-month-cell.pm-dom,.pm-week-column-sunday,.pm-month-cell.pm-other-month) {background:var(--ds-soft);}
+:root body[data-planner-design] #planner-app :is(.pm-month-cell.pm-selected,.pm-month-cell.pm-today,.pm-week-column-today) {box-shadow:inset 0 0 0 1px var(--ds-accent);}
+:root body[data-planner-design] #planner-app :is(.pm-date-number,.pm-week-event-card,.pm-month-entry,.pm-aside-event,.calendar-event,.calendar-task) {border-radius:3px;}
+:root body[data-planner-design] #planner-app .pm-month-cell.pm-today .pm-date-number {background:var(--ds-accent);color:var(--ds-on-accent);}
+/* Meu dia: preservar as aquarelas e o contraste do texto sobre a imagem. */
+:root body[data-planner-design] #planner-app .pm-home-hero {border-radius:5px;box-shadow:none;border-color:var(--ds-line);}
+:root body[data-planner-design] #planner-app .pm-home-hero .pm-home-title {color:#fff;}
+:root body[data-planner-design] #planner-app :is(.pm-today-card,.pm-today-stat,.pm-home-period,.pm-home-event,.pm-home-upcoming-item,.pm-plan-stack-card,.pm-team-card,.pm-sunday-hero,.pm-sunday-pending,.pm-team-tile,.pm-stat-card) {
+  background:var(--ds-surface);border-color:var(--ds-line);border-radius:5px;box-shadow:none;
+}
+:root body[data-planner-design] #planner-app :is(.pm-home-panel-heading h3,.pm-today-card h3,.plan-card-title,.pm-today-stat strong) {color:var(--ds-ink);font-weight:600;}
+:root body[data-planner-design] #planner-app :is(.pm-home-upcoming-date,.pm-home-event-date,.pm-home-period-count) {background:var(--ds-soft);color:var(--ds-ink);border-radius:4px;}
+/* Gantt e relatórios: tokens locais sem modificar métricas ou posicionamento. */
+:root body[data-planner-design] #planner-app .pg-workspace {
+  --pg-ink:var(--ds-ink);--pg-muted:var(--ds-muted);--pg-border:var(--ds-line);
+  --pg-card:var(--ds-surface);--pg-surface:var(--ds-bg);--pg-pastel:var(--ds-active);--pg-accent:var(--ds-accent);
+}
+:root body[data-planner-design] #planner-app :is(.pg-controls,.pg-metric,.pg-card,.pg-tree,.pg-timeline,.pg-menu) {border-radius:5px;box-shadow:none;border-color:var(--ds-line);}
+:root body[data-planner-design] #planner-app :is(.pg-bar,.pg-task-fill,.pg-plan-fill) {border-radius:2px;}
+:root body[data-planner-design] #planner-app .pg-today-line {width:1px;}
+:root body[data-planner-design] #planner-app .pg-link {stroke-width:1.5;}
+:root body[data-planner-design] #planner-app .ip-report {
+  --ip-ink:var(--ds-ink);--ip-muted:var(--ds-muted);--ip-faint:var(--ds-muted);--ip-line:var(--ds-line);
+  --ip-panel:var(--ds-surface);--ip-soft:var(--ds-soft);--ip-hover:var(--ds-active);--ip-shadow:none;
+}
+:root body[data-planner-design] #planner-app :is(.ip-hero,.ip-panel,.ip-kpi,.ip-insight,.ip-insights,.ip-guide,.ip-task-row) {
+  border-radius:5px;box-shadow:none;border-color:var(--ds-line);
+}
+:root body[data-planner-design] #planner-app :is(.ip-kpi-value,.ip-panel-heading h3) {font-weight:650;letter-spacing:-.025em;}
+/* Editores: manter dialog nativo, IDs, etapas, atalhos e validações. */
+:root body[data-planner-design] :is(dialog.editor-dialog,dialog.confirm-dialog,dialog.pm-wizard-dialog) {
+  background:var(--ds-surface);color:var(--ds-ink);border-color:var(--ds-line);border-radius:5px;box-shadow:0 12px 40px #0002;
+}
+:root body[data-planner-design] :is(#task-dialog,#plan-dialog).pm-wizard-dialog :is(.dialog-heading,.dialog-body,.dialog-footer),
+:root body[data-planner-design] dialog.editor-dialog :is(.dialog-heading,.dialog-body,.dialog-footer) {
+  background:var(--ds-surface);color:var(--ds-ink);border-color:var(--ds-line);
+}
+:root body[data-planner-design] :is(#task-dialog,#plan-dialog).pm-wizard-dialog .dialog-heading h2 {color:var(--ds-ink);font-family:Inter,Arial,sans-serif;font-weight:650;}
+:root body[data-planner-design] dialog :is(.field input:not([type=checkbox]):not([type=radio]),.field textarea,.field select) {
+  border-radius:4px;border-color:var(--ds-line);background:var(--ds-surface);color:var(--ds-ink);box-shadow:none;
+}
+:root body[data-planner-design] dialog :is(.pm-wizard-current-title,.pm-wizard-current-hint,.pm-wizard-counter) {color:var(--ds-ink);}
+:root body[data-planner-design] dialog .pm-wizard-fill {background:var(--ds-accent);}
+:root body[data-planner-design] dialog .pm-wizard-progress {background:var(--ds-soft);}
+@media (min-width:1050px) {
+  :root body[data-planner-design] #planner-app .pm-demand-table-wrap {max-height:calc(100dvh - 200px);min-height:80px;}
+  :root body[data-planner-design] #planner-app .pm-home-hero {min-height:235px;padding-block:24px;}
+  :root body[data-planner-design] #task-dialog.pm-wizard-dialog {
+    inset:0 0 0 auto;margin:0;width:min(660px,58vw);max-width:none;height:100dvh;max-height:100dvh;
+    border-radius:0;border-width:0 0 0 1px;
+  }
+  :root body[data-planner-design] #task-dialog.pm-wizard-dialog form {height:100%;max-height:100%;min-height:0;}
+  :root body[data-planner-design] #task-dialog.pm-wizard-dialog::backdrop {background:#0003;backdrop-filter:none;}
+}
+@media (max-width:760px) {
+  :root body[data-planner-design] #planner-app .pm-task-toolbar :is(.pm-mode-button,.pm-scope-button,.pm-toolbar-icon) {min-height:40px;}
+  :root body[data-planner-design] #task-dialog.pm-wizard-dialog {
+    inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;
+  }
+  :root body[data-planner-design] #task-dialog.pm-wizard-dialog form {height:100%;max-height:100%;min-height:0;}
+}
+@media (prefers-reduced-motion:reduce) {
+  :root body[data-planner-design] #planner-app *, :root body[data-planner-design] dialog * {animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+}
