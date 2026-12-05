@@ -1,7 +1,7 @@
 {
   "calendarId": "ipbcentralvilar.calendario@gmail.com",
   "calendarName": "IPCVT Calendário",
-  "generatedAt": "2026-11-16T21:28:46.486Z",
+  "generatedAt": "2026-12-05T21:56:43.451Z",
   "events": [
     {
       "id": "6e3d980058a9a4a1bfa3b03df5c8f46d44f6b09ecadf9f3f6f6596c799b9057e",
@@ -2314,28 +2314,6 @@
       "endAt": null
     },
     {
-      "id": "36645b4ec73167a598d6918b77f2c59ba8f3f1d88fe7741657e5b5e31ba5f5e0",
-      "source": "google",
-      "sourceCalendarId": "ipbcentralvilar.calendario@gmail.com",
-      "sourceEventId": "8lsh365ristu9cr13f9i99ped4@google.com",
-      "sourceKey": "public-ical:ipbcentralvilar.calendario@gmail.com:8lsh365ristu9cr13f9i99ped4@google.com",
-      "calendarName": "IPCVT Calendário",
-      "status": "confirmed",
-      "title": "Revelação das Mães de Oração com Café da Manhã",
-      "description": "<p>Fonte: Agenda 2026 (IPCVT).\nOrganização: SAF.</p>",
-      "location": "",
-      "htmlLink": "",
-      "sourceUpdatedAt": "2026-11-16T21:04:25.000Z",
-      "recurringEventId": "",
-      "originalStartTime": null,
-      "allDay": true,
-      "timeZone": "America/Sao_Paulo",
-      "startDate": "2026-12-06",
-      "endDate": "2026-12-06",
-      "startAt": null,
-      "endAt": null
-    },
-    {
       "id": "56a9c7b571e632d7b61afa64b4b7709e4e13364aa4d18a42e4d46e4d9131a0ed",
       "source": "google",
       "sourceCalendarId": "ipbcentralvilar.calendario@gmail.com",
@@ -2354,6 +2332,28 @@
       "timeZone": "America/Sao_Paulo",
       "startDate": "2026-12-08",
       "endDate": "2026-12-08",
+      "startAt": null,
+      "endAt": null
+    },
+    {
+      "id": "36645b4ec73167a598d6918b77f2c59ba8f3f1d88fe7741657e5b5e31ba5f5e0",
+      "source": "google",
+      "sourceCalendarId": "ipbcentralvilar.calendario@gmail.com",
+      "sourceEventId": "8lsh365ristu9cr13f9i99ped4@google.com",
+      "sourceKey": "public-ical:ipbcentralvilar.calendario@gmail.com:8lsh365ristu9cr13f9i99ped4@google.com",
+      "calendarName": "IPCVT Calendário",
+      "status": "confirmed",
+      "title": "Revelação das Mães de Oração com Café da Manhã",
+      "description": "<p>Fonte: Agenda 2026 (IPCVT).\nOrganização: SAF.</p>",
+      "location": "",
+      "htmlLink": "",
+      "sourceUpdatedAt": "2026-12-05T18:56:17.000Z",
+      "recurringEventId": "",
+      "originalStartTime": null,
+      "allDay": true,
+      "timeZone": "America/Sao_Paulo",
+      "startDate": "2026-12-12",
+      "endDate": "2026-12-12",
       "startAt": null,
       "endAt": null
     },
